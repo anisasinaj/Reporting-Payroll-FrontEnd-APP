@@ -1,0 +1,1023 @@
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+<div class="project-details-container">
+  <div class="project-info card">
+    <div class="project-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+
+      <!-- LEFT SIDE -->
+      <!-- <div>
+        <h2>{{ company?.name || 'Company Name' }}</h2>
+        <p>{{ company?.description || 'Description not available' }}</p>
+        <p><strong>Nipt:</strong> {{ company?.nipt || '—' }}</p>
+        <p><strong>Address:</strong> {{ company?.address || '—' }}</p>
+        <p><strong>City:</strong> {{ company?.city || '—' }}</p>
+        <p><strong>Country:</strong> {{ company?.country || '—' }}</p>
+        <p><strong>Created At:</strong> {{ company?.created_at ? (company.created_at | date:'mediumDate') : '—'}}</p>
+        <p><strong>Total Employees:</strong> {{ totalUsers || '—' }}</p>
+
+      </div> -->
+      <div class="vega-group-info card mt-4 p-4 shadow-sm">
+        <h2 class="mb-3">{{ company?.name || 'Company Name' }}</h2>
+        <p>{{ company?.description || 'Description not available' }}</p>
+
+        <div class="company-details mt-4 mb-4">
+          <p><strong>NIPT:</strong> {{ company?.nipt || '—' }}</p>
+          <p><strong>Address:</strong> {{ company?.address || '—' }}</p>
+          <p><strong>City:</strong> {{ company?.city || '—' }}</p>
+          <p><strong>Country:</strong> {{ company?.country || '—' }}</p>
+          <p><strong>Created At:</strong> {{ company?.created_at ? (company.created_at | date:'mediumDate') : '—'}}</p>
+        </div>
+
+        <div class="row stats-section mt-4">
+          <!-- Employees -->
+          <div class="col-md-6 mb-3">
+            <div class="stat-card p-3 border rounded text-center bg-light">
+              <h5>Total Employees</h5>
+              <p class="fs-4">{{ totalUsers || '—' }}</p>
+              <small>Permanent Staff: {{ totalPermanentStaff || '—' }} | Project Staff: {{ totalProjectStaff || '—'
+                }}</small>
+            </div>
+          </div>
+
+          <!-- Projects -->
+          <div class="col-md-6 mb-3">
+            <div class="stat-card p-3 border rounded text-center bg-light">
+              <h5>Total Projects</h5>
+
+              <p class="fs-4">
+                {{ projects ? projects.length : 0 }}
+              </p>
+
+              <small>
+                Accepted: {{ totalAcceptedProjects || '—' }} |
+                Ongoing: {{ totalOngoingProjects || '—' }} |
+                Pending: {{ totalPendingProjects || '—' }} |
+                Closed: {{ totalClosedProjects || '—' }}
+              </small>
+            </div>
+          </div>
+
+
+          <!-- Optional: Contracts -->
+
+          <div class="col-md-12 mb-3">
+            <div class="stat-card p-3 border rounded text-center bg-light">
+              <h5>Total Operation & Maintenance</h5>
+              <p class="fs-4">{{ totalContracts || '—' }}</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- RIGHT SIDE (Add User Button) -->
+      <!-- <div class="right-side">
+        <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-primary"
+          (click)="openAddUserModal()">
+          <i class="fas fa-user-plus"></i> Add User
+        </button>
+      </div> -->
+      <div class="right-side">
+        <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-primary"
+          (click)="openCreateSubsModal()">
+          <i class="fas fa-plus"></i> Create Subsidiary
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="report-tabs card mt-4">
+    <div class="tab-header">
+      <!-- <div class="tab-item" [class.active-tab]="activeTab === 'users'" (click)="activeTab = 'users'">
+        All Employees <span class="total-count">({{ totalUsers }})</span>
+      </div> -->
+      <div class="tab-item" [class.active-tab]="activeTab === 'users_admin'" (click)="activeTab = 'users_admin'">
+        Permanent Staff <span class="total-count">({{ adminUsers ? adminUsers.length : 0 }})</span>
+      </div>
+      <div class="tab-item" [class.active-tab]="activeTab === 'users_project'" (click)="activeTab = 'users_project'">
+        Project Staff <span class="total-count">({{ employeeUsers ? employeeUsers.length : 0 }})</span>
+      </div>
+      <div *ngIf="projects && projects.length > 0" class="tab-item" [class.active-tab]="activeTab === 'projects'"
+        (click)="activeTab = 'projects'">
+        Projects <span class="total-count">({{ projects ? projects.length : 0 }})</span>
+      </div>
+
+      <!-- <div *ngIf="projects && projects.length > 0" class="tab-item" [class.active-tab]="activeTab === 'projects'"
+        (click)="activeTab = 'projects'">
+        Projects <span class="total-count">({{projects ? projects.length || 0 }})</span>
+      </div>-->
+
+      <div *ngIf="contracts && contracts.length > 0" class="tab-item" [class.active-tab]="activeTab === 'contracts'"
+        (click)="activeTab = 'contracts'">
+        Operation & Maintenance <span class="total-count">({{ contracts.length }})</span>
+      </div>
+      <div class="tab-item" [class.active-tab]="activeTab === 'subsidiaries'" (click)="activeTab = 'subsidiaries'">
+        Subsidiaries <span class="total-count">({{ subsList ? subsList.length :0 }})</span>
+      </div>
+    </div>
+
+    <div class="tab-content">
+      <div class="table-responsive">
+        <!-- <div *ngIf="activeTab === 'users'">
+          <div class="card">
+            <div class="table-header">
+              <h3>All Employees</h3>
+            </div>
+
+            <div class="table-controls">
+              <input type="text" placeholder="Search employees..." [(ngModel)]="searchUserTerm"
+                (input)="updateUserPagination()" />
+              <div class="pagination">
+                <button (click)="goToUserPage(currentUserPage - 1)" [disabled]="currentUserPage === 1">Prev</button>
+                <span>Page {{currentUserPage}} of {{totalUserPages}}</span>
+                <button (click)="goToUserPage(currentUserPage + 1)"
+                  [disabled]="currentUserPage === totalUserPages">Next</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Manager</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let user of paginatedUsers" [ngClass]="{ 'terminated-row': user.terminated == 1 }">
+                    <td>{{ user.name || '-'}}</td>
+                    <td>{{ user.email || '-'}}</td>
+                    <td>
+                      {{
+                      user.role === 'Employee'
+                      ? 'Employee Project Based'
+                      : user.role === 'AdmEmployee'
+                      ? 'Employee Permanent'
+                      : (user.role || '-')
+                      }}
+                    </td>
+
+                    <td>{{ user.manager_name || '-'}}</td>
+                    <td>
+                      <span *ngIf="user.terminated == 1" class="terminated-text">Terminated</span>
+                      <span *ngIf="user.terminated == 0">Active</span>
+                    </td>
+
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToUserPage(currentUserPage - 1)" [disabled]="currentUserPage === 1">Prev</button>
+                <span>Page {{currentUserPage}} of {{totalUserPages}}</span>
+                <button (click)="goToUserPage(currentUserPage + 1)"
+                  [disabled]="currentUserPage === totalUserPages">Next</button>
+              </div>
+            </div>
+          </div>
+        </div> -->
+        <div *ngIf="activeTab === 'users_project'">
+          <div class="card">
+            <div class="table-header">
+              <h3>Employees Project Based</h3>
+            </div>
+
+            <div class="table-controls">
+              <input type="text" placeholder="Search..." [(ngModel)]="searchEmployeeTerm"
+                (input)="currentEmployeePage = 1; updateEmployeePagination()" />
+
+              <div class="pagination">
+                <button (click)="goToEmployeePage(currentEmployeePage - 1)"
+                  [disabled]="currentEmployeePage === 1">Prev</button>
+                <span>Page {{currentEmployeePage}} of {{totalEmployeePages}}</span>
+                <button (click)="goToEmployeePage(currentEmployeePage + 1)"
+                  [disabled]="currentEmployeePage === totalEmployeePages">Next</button>
+              </div>
+            </div>
+
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Manager</th>
+                  <!-- <th>Subsidiary</th> -->
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let user of paginatedEmployeeUsers">
+                  <td>{{ user.name }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>
+                    {{
+                    user.role === 'Employee'
+                    ? 'Employee Project Based'
+                    : user.role === 'AdmEmployee'
+                    ? 'Employee Permanent'
+                    : (user.role || '-')
+                    }}
+                  </td>
+                  <td>{{ user.manager_name }}</td>
+                  <!-- <td>{{ user.subs_name || '-' }}</td> -->
+                  <td>{{ user.terminated == 1 ? 'Terminated' : 'Active' }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToEmployeePage(currentEmployeePage - 1)"
+                  [disabled]="currentEmployeePage === 1">Prev</button>
+                <span>Page {{currentEmployeePage}} of {{totalEmployeePages}}</span>
+                <button (click)="goToEmployeePage(currentEmployeePage + 1)"
+                  [disabled]="currentEmployeePage === totalEmployeePages">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="activeTab === 'users_admin'">
+          <div class="card">
+            <div class="table-header">
+              <h3>
+                Permanent Staff
+                <span class="total-count">({{adminUsers ? adminUsers.length : 0}})</span>
+              </h3>
+            </div>
+
+            <div class="table-controls">
+              <input type="text" placeholder="Search..." [(ngModel)]="searchAdminTerm"
+                (input)="currentAdminPage = 1; updateAdminPagination()" />
+
+
+              <div class="pagination">
+                <button (click)="goToAdminPage(currentAdminPage - 1)" [disabled]="currentAdminPage === 1">Prev</button>
+                <span>Page {{currentAdminPage}} of {{totalAdminPages}}</span>
+                <button (click)="goToAdminPage(currentAdminPage + 1)"
+                  [disabled]="currentAdminPage === totalAdminPages">Next</button>
+              </div>
+            </div>
+
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Manager</th>
+                  <!-- <th>Subsidiary</th> -->
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let user of paginatedAdminUsers">
+                  <td>{{ user.name }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>
+                    {{
+                    user.role === 'Employee'
+                    ? 'Employee Project Based'
+                    : user.role === 'AdmEmployee'
+                    ? 'Employee Permanent'
+                    : (user.role || '-')
+                    }}
+                  </td>
+                  <td>{{ user.manager_name }}</td>
+                  <!-- <td>{{ user.subs_name || '-'}}</td> -->
+                  <td>{{ user.terminated == 1 ? 'Terminated' : 'Active' }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToAdminPage(currentAdminPage - 1)" [disabled]="currentAdminPage === 1">Prev</button>
+                <span>Page {{currentAdminPage}} of {{totalAdminPages}}</span>
+                <button (click)="goToAdminPage(currentAdminPage + 1)"
+                  [disabled]="currentAdminPage === totalAdminPages">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="activeTab === 'projects'">
+          <div class="card">
+
+            <div class="sub-tab-header">
+
+              <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'accepted'"
+                (click)="changeProjectSubTab('accepted')">
+                Accepted Projects
+              </div>
+              <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'ongoing'"
+                (click)="changeProjectSubTab('ongoing')">
+                Ongoing Projects
+              </div>
+              <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'pending'"
+                (click)="changeProjectSubTab('pending')">
+                Pending Projects
+              </div>
+              <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'closed'"
+                (click)="changeProjectSubTab('closed')">
+                Closed Projects
+              </div>
+
+            </div>
+
+
+
+            <div class="table-controls">
+              <input type="text" placeholder="Search projects..." [(ngModel)]="searchProjectTerm"
+                (input)="updateProjectPagination()" />
+
+              <div class="pagination">
+                <button (click)="goToProjectPage(currentProjectPage - 1)" [disabled]="currentProjectPage === 1">
+                  Prev
+                </button>
+
+                <span>Page {{currentProjectPage}} of {{totalProjectPages}}</span>
+
+                <button (click)="goToProjectPage(currentProjectPage + 1)"
+                  [disabled]="currentProjectPage === totalProjectPages">
+                  Next
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Manager</th>
+                    <th>Created By</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let pr of paginatedProjects">
+                    <td>{{ pr.name }}</td>
+                    <td>{{ pr.description }}</td>
+                    <td>{{ pr.start_date | date:'mediumDate' }}</td>
+                    <td>{{ pr.end_date | date:'mediumDate' }}</td>
+                    <td>{{ pr.manager_name }}</td>
+                    <td>{{ pr.creator_name }}</td>
+                    <td>
+                      <button class="btn btn-info btn-sm" (click)="viewProject(pr.project_id)">
+                        <i class="fas fa-eye"></i> View
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+
+              </table>
+            </div>
+
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToProjectPage(currentProjectPage - 1)" [disabled]="currentProjectPage === 1">
+                  Prev
+                </button>
+
+                <span>Page {{currentProjectPage}} of {{totalProjectPages}}</span>
+
+                <button (click)="goToProjectPage(currentProjectPage + 1)"
+                  [disabled]="currentProjectPage === totalProjectPages">
+                  Next
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+
+        <div *ngIf="activeTab === 'contracts'">
+          <div class="card">
+            <div class="table-header">
+              <h3>Operation & Maintenance</h3>
+            </div>
+
+            <div class="table-controls">
+              <input type="text" placeholder="Search..." [(ngModel)]="searchContractTerm"
+                (input)="updateContractPagination()" />
+
+              <div class="pagination">
+                <button (click)="goToContractPage(currentContractPage - 1)" [disabled]="currentContractPage === 1">
+                  Prev
+                </button>
+
+                <span>Page {{ currentContractPage }} of {{ totalContractPages }}</span>
+
+                <button (click)="goToContractPage(currentContractPage + 1)"
+                  [disabled]="currentContractPage === totalContractPages">
+                  Next
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Company</th>
+                    <th>Subsidiary</th>
+                    <th>Created From</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let contract of paginatedContracts" [ngClass]="{'contract-overdue': isOverdue(contract)}">
+                    <td>{{ contract?.name || '—' }}</td>
+                    <td>{{ contract?.description || '—' }}</td>
+                    <td>{{ contract?.start_date ? (contract.start_date | date:'mediumDate') : '—' }}</td>
+                    <td>{{ contract?.end_date ? (contract.end_date | date:'mediumDate') : '—' }}</td>
+
+                    <td>
+                      <span [ngClass]="{
+            'badge-active': contract.contract_status === 1,
+            'badge-inactive': contract.contract_status === 0
+          }">
+                        {{ contract.contract_status === 1 ? 'Active' : 'Inactive' }}
+                      </span>
+                    </td>
+
+                    <td>{{ contract?.company_name || '—' }}</td>
+                    <td>{{ contract?.subs_name || '—' }}</td>
+                    <td>{{ contract?.creator_name || '—' }}</td>
+                    <td>
+                      <button class="btn btn-info btn-sm" (click)="viewContract(contract?.contract_id)">
+                        <i class="fas fa-eye"></i> View
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="contracts.length === 0">
+                    <td colspan="9" class="text-center">No contracts found.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToContractPage(currentContractPage - 1)" [disabled]="currentContractPage === 1">
+                  Prev
+                </button>
+
+                <span>Page {{ currentContractPage }} of {{ totalContractPages }}</span>
+
+                <button (click)="goToContractPage(currentContractPage + 1)"
+                  [disabled]="currentContractPage === totalContractPages">
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="activeTab === 'subsidiaries'">
+          <div class="card">
+            <div class="table-header">
+              <h3>Subsidiaries</h3>
+            </div>
+
+            <div class="table-controls">
+              <input type="text" placeholder="Search subsidiaries..." [(ngModel)]="searchText"
+                (input)="updatePagination()" />
+              <div class="pagination" *ngIf="totalPages > 1">
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+                <span>Page {{ currentPage }} of {{ totalPages }}</span>
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Nipt</th>
+                    <th>Name</th>
+                    <th>All Employees</th>
+                    <th>Permanent Staff</th>
+                    <th>Project Staff</th>
+                    <th>Projects</th>
+                    <th>Address</th>
+                    <th>City</th>
+                    <th>Country</th>
+                    <th>Country Manager</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let s of pagedSubs">
+                    <td>{{ s?.subs_code }}</td>
+                    <td>{{ s?.subs_name }}</td>
+                    <td>{{ s?.total_users }}</td>
+                    <td>{{ s?.total_permanent_staff }}</td>
+                    <td>{{ s?.total_project_staff }}</td>
+                    <td>{{ s?.total_projects }}</td>
+                    <td>{{ s?.address }}</td>
+                    <td>{{ s?.city }}</td>
+                    <td>{{ s?.country }}</td>
+                    <td>{{ s?.country_manager?.name || '-' }}</td>
+                    <td>
+                      <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'"
+                        class="btn btn-update" (click)="openEditSubsModal(s)">
+                        <i class="fas fa-edit"></i> Update
+                      </button>
+
+                      <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'"
+                        class="btn btn-delete" (click)="deleteSubsidiary(s.subs_id)">
+                        <i class="fas fa-trash"></i> Delete
+                      </button>
+
+                      <button class="btn btn-view" [routerLink]="['/dashboard/subsdettail', s.subs_id]"
+                        title="View Subsidiary">
+                        <i class="fas fa-eye"></i> View
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="subsList.length === 0">
+                    <td colspan="6" class="text-center">No subsidiaries found.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-controls" *ngIf="totalPages > 1">
+              <div class="pagination">
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+                <span>Page {{ currentPage }} of {{ totalPages }}</span>
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+  <!-- <div class="table-controls">
+    <input type="text" placeholder="Search subsidiaries..." [(ngModel)]="searchText" (input)="updatePagination()" />
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Subs Code</th>
+        <th>Subs Name</th>
+        <th>Country</th>
+        <th>City</th>
+        <th>Address</th>
+        <th>Country Manager</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let subs of pagedSubs; let i = index">
+        <td>{{ subs?.subs_code || '-' }}</td>
+        <td>{{ subs?.subs_name || '-' }}</td>
+        <td>{{ subs?.country || '-' }}</td>
+        <td>{{ subs?.city || '-' }}</td>
+        <td>{{ subs?.address || '-' }}</td>
+        <td>{{ subs.country_manager?.name || '-' }}</td>
+        <td>
+          <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-update"
+            (click)="openEditSubsModal(subs)">
+            <i class="fas fa-edit"></i> Update
+          </button>
+
+          <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-delete"
+            (click)="deleteSubsidiary(subs.subs_id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+
+          <button class="btn btn-view" [routerLink]="['/dashboard/subsdettail', subs.subs_id]" title="View Subsidiary">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table> -->
+
+
+</div>
+
+<!-- MODAL Add / Update User -->
+<!-- <div *ngIf="showModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>{{ editingUser ? 'Update Employee' : 'Add Employee' }}</h3>
+
+    <form #userForm="ngForm" (ngSubmit)="saveUser()" novalidate>
+
+      <div class="form-group">
+        <label for="iduser">Identification No.</label>
+        <input id="iduser" type="text" [(ngModel)]="newUser.iduser" name="iduser" required #iduser="ngModel" />
+        <small class="text-danger" *ngIf="iduser.invalid && iduser.touched">
+          Identification No. is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input id="name" type="text" [(ngModel)]="newUser.name" name="name" required #name="ngModel" />
+        <small class="text-danger" *ngIf="name.invalid && name.touched">
+          Name is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" [(ngModel)]="newUser.email" name="email" required email #email="ngModel" />
+        <small class="text-danger" *ngIf="email.invalid && email.touched">
+          <span *ngIf="email.errors?.['required']">Email is required</span>
+          <span *ngIf="email.errors?.['email']">Enter a valid email</span>
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="role">Role</label>
+        <div class="custom-select-wrapper">
+          <select id="role" [(ngModel)]="newUser.role" name="role" required #role="ngModel">
+            <option value="" disabled>Select Role</option>
+            <option value="Manager">Manager</option>
+            <option value="Employee">Employee Project Based</option>
+            <option value="AdmEmployee">Employee Permanent</option>
+            <option value="GeneralManager">General Manager</option>
+          </select>
+        </div>
+        <small class="text-danger" *ngIf="role.invalid && role.touched">
+          Role is required
+        </small>
+      </div>
+
+      <div class="form-group" *ngIf="newUser.role === 'Employee'">
+        <label for="project">Project</label>
+        <div class="custom-select-wrapper">
+          <select id="project" [(ngModel)]="newUser.project_id" name="project_id" required #project="ngModel">
+            <option value="">Select Project</option>
+            <option *ngFor="let p of projects" [value]="p.project_id">
+              {{ p.name }}
+            </option>
+          </select>
+        </div>
+        <small class="text-danger" *ngIf="project.invalid && project.touched">
+          Project is required for employees
+        </small>
+      </div>
+      <div class="form-group" *ngIf="newUser.role === 'AdmEmployee'">
+        <label for="gm">General Manager</label>
+        <div class="custom-select-wrapper">
+          <select id="gm" [(ngModel)]="newUser.general_manager_id" name="general_manager_id" required #gm="ngModel">
+            <option value="">Select General Manager</option>
+
+            <option *ngFor="let g of generalManagers" [value]="g.user_id">
+              {{ g.name }}
+            </option>
+
+          </select>
+        </div>
+
+        <small class="text-danger" *ngIf="gm.invalid && gm.touched">
+          General Manager is required for Employee Permanent
+        </small>
+      </div>
+
+      <div *ngIf="!editingUser" class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" [(ngModel)]="newUser.password" name="password" required
+          #password="ngModel" />
+        <small class="text-danger" *ngIf="password.invalid && password.touched">
+          Password is required
+        </small>
+      </div>
+
+      <div class="form-group" *ngIf="editingUser">
+        <label for="newPassword">New Password</label>
+        <input type="password" id="newPassword" [(ngModel)]="newUser.newPassword" name="newPassword" />
+      </div>
+
+      <div class="form-group" *ngIf="editingUser">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" [(ngModel)]="newUser.confirmPassword" name="confirmPassword" />
+        <small *ngIf="newUser.newPassword !== newUser.confirmPassword" class="text-danger">
+          Passwords do not match.
+        </small>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary btn-save">
+          {{ editingUser ? 'Update' : 'Add' }}
+        </button>
+        <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+      </div>
+
+    </form>
+  </div>
+</div> -->
+
+
+<!-- 
+<div *ngIf="showCreateSubsModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Create Subsidiary</h3>
+
+    <form #createSubsForm="ngForm">
+
+      <label>Subs Code</label>
+      <input [(ngModel)]="newSubs.subs_code" name="subs_code" required #subsCode="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="subsCode.invalid && subsCode.touched">
+        Subs Code is required
+      </small>
+
+      <label>Subs Name</label>
+      <input [(ngModel)]="newSubs.subs_name" name="subs_name" required #subsName="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="subsName.invalid && subsName.touched">
+        Subs Name is required
+      </small>
+
+      <label>Country</label>
+      <input [(ngModel)]="newSubs.country" name="country" required #country="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="country.invalid && country.touched">
+        Country is required
+      </small>
+
+      <label>City</label>
+      <input [(ngModel)]="newSubs.city" name="city" required #city="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="city.invalid && city.touched">
+        City is required
+      </small>
+
+      <label>Address</label>
+      <input [(ngModel)]="newSubs.address" name="address" required #address="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="address.invalid && address.touched">
+        Address is required
+      </small>
+
+      <label>Country Manager</label>
+      <select [(ngModel)]="newSubs.country_manager_id" name="country_manager_id" required #cm="ngModel"
+        class="form-control">
+        <option [ngValue]="null">-- Select Country Manager --</option>
+        <option *ngFor="let user of countryManagers" [ngValue]="user.user_id">
+          {{ user.name }}
+        </option>
+      </select>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="createSubs()">
+          Save
+        </button>
+
+        <button type="button" class="btn btn-secondary" (click)="showCreateSubsModal = false">
+          Close
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<div *ngIf="showEditSubsModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Subsidiary</h3>
+
+    <form #editSubsForm="ngForm">
+
+      <label>Subs Code</label>
+      <input [(ngModel)]="editingSubs.subs_code" name="edit_subs_code" required #eSubsCode="ngModel"
+        class="form-control">
+      <small class="text-danger" *ngIf="eSubsCode.invalid && eSubsCode.touched">
+        Subs Code is required
+      </small>
+
+      <label>Subs Name</label>
+      <input [(ngModel)]="editingSubs.subs_name" name="edit_subs_name" required #eSubsName="ngModel"
+        class="form-control">
+      <small class="text-danger" *ngIf="eSubsName.invalid && eSubsName.touched">
+        Subs Name is required
+      </small>
+
+      <label>Country</label>
+      <input [(ngModel)]="editingSubs.country" name="edit_country" required #eCountry="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="eCountry.invalid && eCountry.touched">
+        Country is required
+      </small>
+
+      <label>City</label>
+      <input [(ngModel)]="editingSubs.city" name="edit_city" required #eCity="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="eCity.invalid && eCity.touched">
+        City is required
+      </small>
+
+      <label>Address</label>
+      <input [(ngModel)]="editingSubs.address" name="edit_address" required #eAddress="ngModel" class="form-control">
+      <small class="text-danger" *ngIf="eAddress.invalid && eAddress.touched">
+        Address is required
+      </small>
+
+      <label>Country Manager</label>
+      <select [(ngModel)]="editingSubs.country_manager_id" name="edit_country_manager_id" required #eCm="ngModel"
+        class="form-control">
+        <option [ngValue]="null">-- Select Country Manager --</option>
+        <option *ngFor="let user of countryManagers" [ngValue]="user.user_id">
+          {{ user.name }}
+        </option>
+      </select>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="updateSubs()">
+          Update
+        </button>
+
+        <button type="button" class="btn btn-secondary" (click)="showEditSubsModal = false">
+          Close
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div> -->
+
+<!-- Create Subsidiary Modal -->
+<div *ngIf="showCreateSubsModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Create Subsidiary</h3>
+
+    <form #createSubsForm="ngForm">
+
+      <!-- Subs Code -->
+      <div class="form-group">
+        <label for="newSubsCode">Subs Code</label>
+        <input id="newSubsCode" [(ngModel)]="newSubs.subs_code" name="subs_code" required #subsCode="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="subsCode.invalid && subsCode.touched">
+          Subs Code is required
+        </small>
+      </div>
+
+      <!-- Subs Name -->
+      <div class="form-group">
+        <label for="newSubsName">Subs Name</label>
+        <input id="newSubsName" [(ngModel)]="newSubs.subs_name" name="subs_name" required #subsName="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="subsName.invalid && subsName.touched">
+          Subs Name is required
+        </small>
+      </div>
+
+      <!-- Country -->
+      <div class="form-group">
+        <label for="newSubsCountry">Country</label>
+        <input id="newSubsCountry" [(ngModel)]="newSubs.country" name="country" required #country="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="country.invalid && country.touched">
+          Country is required
+        </small>
+      </div>
+
+      <!-- City -->
+      <div class="form-group">
+        <label for="newSubsCity">City</label>
+        <input id="newSubsCity" [(ngModel)]="newSubs.city" name="city" required #city="ngModel" class="form-control">
+        <small class="text-danger" *ngIf="city.invalid && city.touched">
+          City is required
+        </small>
+      </div>
+
+      <!-- Address -->
+      <div class="form-group">
+        <label for="newSubsAddress">Address</label>
+        <input id="newSubsAddress" [(ngModel)]="newSubs.address" name="address" required #address="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="address.invalid && address.touched">
+          Address is required
+        </small>
+      </div>
+
+      <!-- Country Manager -->
+      <div class="form-group">
+        <label for="newSubsCM">Country Manager</label>
+        <select id="newSubsCM" [(ngModel)]="newSubs.country_manager_id" name="country_manager_id" required #cm="ngModel"
+          class="form-control">
+          <option [ngValue]="null">-- Select Country Manager --</option>
+          <option *ngFor="let user of countryManagers" [ngValue]="user.user_id">
+            {{ user.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="createSubs()">Save</button>
+        <button type="button" class="btn btn-primary" (click)="showCreateSubsModal = false">Close</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- Edit Subsidiary Modal -->
+<div *ngIf="showEditSubsModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Subsidiary</h3>
+
+    <form #editSubsForm="ngForm">
+
+      <!-- Subs Code -->
+      <div class="form-group">
+        <label for="editSubsCode">Subs Code</label>
+        <input id="editSubsCode" [(ngModel)]="editingSubs.subs_code" name="edit_subs_code" required #eSubsCode="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="eSubsCode.invalid && eSubsCode.touched">
+          Subs Code is required
+        </small>
+      </div>
+
+      <!-- Subs Name -->
+      <div class="form-group">
+        <label for="editSubsName">Subs Name</label>
+        <input id="editSubsName" [(ngModel)]="editingSubs.subs_name" name="edit_subs_name" required #eSubsName="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="eSubsName.invalid && eSubsName.touched">
+          Subs Name is required
+        </small>
+      </div>
+
+      <!-- Country -->
+      <div class="form-group">
+        <label for="editSubsCountry">Country</label>
+        <input id="editSubsCountry" [(ngModel)]="editingSubs.country" name="edit_country" required #eCountry="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="eCountry.invalid && eCountry.touched">
+          Country is required
+        </small>
+      </div>
+
+      <!-- City -->
+      <div class="form-group">
+        <label for="editSubsCity">City</label>
+        <input id="editSubsCity" [(ngModel)]="editingSubs.city" name="edit_city" required #eCity="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="eCity.invalid && eCity.touched">
+          City is required
+        </small>
+      </div>
+
+      <!-- Address -->
+      <div class="form-group">
+        <label for="editSubsAddress">Address</label>
+        <input id="editSubsAddress" [(ngModel)]="editingSubs.address" name="edit_address" required #eAddress="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="eAddress.invalid && eAddress.touched">
+          Address is required
+        </small>
+      </div>
+
+      <!-- Country Manager -->
+      <div class="form-group">
+        <label for="editSubsCM">Country Manager</label>
+        <select id="editSubsCM" [(ngModel)]="editingSubs.country_manager_id" name="edit_country_manager_id" required
+          #eCm="ngModel" class="form-control">
+          <option [ngValue]="null">-- Select Country Manager --</option>
+          <option *ngFor="let user of countryManagers" [ngValue]="user.user_id">
+            {{ user.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="updateSubs()">Update</button>
+        <button type="button" class="btn btn-primary" (click)="showEditSubsModal = false">Close</button>
+      </div>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,1429 @@
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+
+
+<div class="project-details-container">
+  <div class="nav-buttons-inside">
+    <i class="fa-solid fa-circle-chevron-left" (click)="goToPreviousProject()" title="Previous Project"></i>
+    <i class="fa-solid fa-circle-chevron-right" (click)="goToNextProject()" title="Next Project"></i>
+  </div>
+  <div class="project-info card">
+
+    <div class="user-header">
+      <div class="avatar">{{ project?.name?.charAt(0) }}</div>
+      <div>
+        <h2>{{ project?.name }}</h2>
+        <p class="text-muted">{{ project?.description || '-' }}</p>
+      </div>
+      <div class="right-side">
+        <button *ngIf="role === 'administrator' || role === 'hr'" class="btn btn-update"
+          (click)="openUpdateProjectModal(project)">
+          <i class="fas fa-edit"></i> Update
+        </button>
+        <button *ngIf="role === 'administrator' || role === 'hr'" class="btn btn-delete"
+          (click)="deleteProject(project.project_id)">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+        <div *ngIf="project?.end_date" class="countdown-box">
+          Deadline:
+          <span class="countdown-text ms-1">{{ countdownProject }}</span>
+        </div>
+        <div class="user-actions"
+          *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo' || role === 'manager'|| role === 'admmanager'|| role === 'countrymanager'|| role === 'generalmanager'">
+          <button class="btn btn-primary" (click)="openGenerateModal(project.project_id)">
+            <i class="fas fa-file-alt"></i> Generate Monthly Report for Project
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="user-details">
+      <div class="detail-item">
+        <span class="label">Status</span>
+        <span class="value">{{ project?.status || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Start Date</span>
+        <span class="value">{{ project?.start_date | date:'mediumDate' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Deadline</span>
+        <span class="value">{{ project?.end_date | date:'mediumDate' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Created By</span>
+        <span class="value">{{ project?.creator_name || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Total Employees</span>
+        <span class="value">{{ totalUsers || 0 }}</span>
+      </div>
+
+      <div class="detail-item" *ngIf="projectManager">
+        <span class="label">Manager</span>
+        <span class="value">
+          {{ projectManager?.name }} ({{ projectManager?.email }})
+        </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Diet</span>
+        <span class="value">{{ project?.diet || '-' }} {{ project?.currency || '-' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Transfert Type</span>
+        <span class="value">{{project?.is_transfert === 1? 'Me Transfert': project?.is_transfert === 0? 'Pa Transfert':
+          '-'}}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Company</span>
+        <span class="value">{{ project?.company_name || '-' }}</span>
+      </div>
+
+      <div class="detail-item" *ngIf="project?.subs_name">
+        <span class="label">Subsidiary</span>
+        <span class="value">{{ project.subs_name }}</span>
+      </div>
+
+      <!-- Opsionale: Koha e mbetur -->
+      <!--
+  <div class="detail-item" *ngIf="project?.end_date">
+    <span class="label time-remaining-label">Time Remaining</span>
+    <span class="value">{{ countdownProject }}</span>
+  </div>
+  -->
+    </div>
+
+
+  </div>
+  <!-- </div> -->
+
+  <div class="report-tabs card mt-4">
+    <div class="tab-header">
+      <div class="tab-item" [class.active-tab]="activeTab === 'daily'" (click)="activeTab = 'daily'">
+        Daily Reports
+      </div>
+
+      <div class="tab-item" [class.active-tab]="activeTab === 'users'" (click)="activeTab = 'users'">
+        Employees Project Based
+      </div>
+<!-- *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'|| role === 'manager' || role === 'admmanager'|| role === 'coo'" -->
+      <div
+        class="tab-item" [class.active-tab]="activeTab === 'monthly'" (click)="activeTab = 'monthly'">
+        Monthly Reports
+      </div>
+      <!-- <div class="tab-item" [class.active-tab]="activeTab === 'categories'" (click)="activeTab = 'categories'">
+        Categories
+      </div> -->
+      <div class="tab-item" [class.active-tab]="activeTab === 'processes'" (click)="activeTab = 'processes'">
+        Processes
+      </div>
+    </div>
+
+    <div class="tab-content">
+      <div class="table-responsive">
+        <div *ngIf="activeTab === 'users'">
+          <div class="card">
+            <div class="table-header">
+              <h3>Employees Project Based</h3>
+            </div>
+
+            <div class="table-controls">
+              <!-- <div class="buttons-area">
+                <div *ngIf="isProjectManager()" class="d-flex flex-column align-items-start">
+                  <button *ngIf="isProjectManager()" class="btn btn-primary mb-2" (click)="openBulkReportModal()">
+                    <i class="fas fa-clipboard-list"></i> Report for {{ todayISO }}
+                  </button>
+
+                  <div *ngIf="role === 'manager' || role === 'hrmanagement'" class="countdownreport-box">
+                    Deadline:
+                    <span class="countdown-text ms-1">{{ countdown }}</span>
+                  </div>
+                </div>
+              </div> -->
+              <input type="text" placeholder="Search ..." [(ngModel)]="searchUserTerm"
+                (input)="updateUserPagination()" />
+              <div class="table-controls">
+                <div class="pagination">
+                  <button (click)="goToUserPage(currentUserPage - 1)" [disabled]="currentUserPage === 1">Prev</button>
+                  <span>Page {{currentUserPage}} of {{totalUserPages}}</span>
+                  <button (click)="goToUserPage(currentUserPage + 1)"
+                    [disabled]="currentUserPage === totalUserPages">Next</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Manager</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let user of paginatedUsers">
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.manager_name }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToUserPage(currentUserPage - 1)" [disabled]="currentUserPage === 1">Prev</button>
+                <span>Page {{currentUserPage}} of {{totalUserPages}}</span>
+                <button (click)="goToUserPage(currentUserPage + 1)"
+                  [disabled]="currentUserPage === totalUserPages">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="activeTab === 'daily'">
+          <h3>Daily Reports</h3>
+
+          <div class="table-controls"
+            style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+            <div class="pagination">
+              <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+              <span>Page {{ currentPage }} of {{ totalPages }}</span>
+              <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+            </div>
+
+          </div>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Report Date</th>
+                <th>Total Daily Salary</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let date of paginatedReportDates; let i = index">
+                <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                <td>{{ date.report_date }}</td>
+                <td>{{ date.total_daily_salary | number:'1.0-0' }}</td>
+
+                <td>
+                  <div class="d-flex align-items-center">
+
+                    <!-- RRESHTI I PARË -->
+                    <ng-container *ngIf="i === 0">
+
+                      <!-- KA RAPORTIM -->
+                      <ng-container
+                        *ngIf="date.total_daily_salary !== null && date.report_status !== 'AUTO-GENERATED'; else firstRowNoReport">
+                        <span *ngIf="date.report_timing_status" class="report-status-badge ms-2" [ngClass]="{
+          'on-time-badge': date.report_timing_status === 'Reported on time',
+          'late-badge': date.report_timing_status === 'Reported Late',
+          'no-report-badge': date.report_timing_status === 'Not Reported!'
+        }">
+                          {{ date.report_timing_status }}
+                        </span>
+
+                        <button class="btn btn-primary btn-sm me-2" (click)="viewReports(date.report_date)">
+                          View
+                        </button>
+
+                        <button *ngIf="isProjectManagerOrAdmin()" class="btn btn-primary btn-sm me-2"
+                          (click)="openBulkReportModal()">
+                          <i class="fas fa-clipboard-list"></i> Report
+                        </button>
+
+                        <span
+                          *ngIf="role === 'manager' || role === 'hrmanagement' || role === 'admmanager'|| role === 'administrator'"
+                          class="countdownreport-box ms-2">
+                          Deadline:
+                          <span class="countdown-text ms-1">{{ countdown }}</span>
+                        </span>
+
+                      </ng-container>
+
+                      <!-- NUK KA RAPORTIM -->
+                      <ng-template #firstRowNoReport>
+                        <span class="no-report-badge me-2">Not reported!</span>
+
+                        <button *ngIf="isProjectManagerOrAdmin()" class="btn btn-primary btn-sm me-2"
+                          (click)="openBulkReportModal()">
+                          <i class="fas fa-clipboard-list"></i> Report
+                        </button>
+
+                        <span
+                          *ngIf="role === 'manager' || role === 'admmanager'|| role === 'hrmanagement' || role === 'administrator'"
+                          class="countdownreport-box ms-2">
+                          Deadline:
+                          <span class="countdown-text ms-1">{{ countdown }}</span>
+                        </span>
+                      </ng-template>
+
+                    </ng-container>
+
+                    <!-- RRESHTAT E TJERË -->
+                    <ng-container *ngIf="i !== 0">
+
+                      <ng-container *ngIf="date.total_daily_salary !== null; else otherRowsNoReport">
+                        <span *ngIf="date.report_timing_status" class="report-status-badge ms-2" [ngClass]="{
+          'on-time-badge': date.report_timing_status === 'Reported on time',
+          'late-badge': date.report_timing_status === 'Reported Late',
+          'no-report-badge': date.report_timing_status === 'Not Reported!'
+        }">
+                          {{ date.report_timing_status }}
+                        </span>
+
+                        <button class="btn btn-primary btn-sm me-2" (click)="viewReports(date.report_date)">
+                          View
+                        </button>
+                      </ng-container>
+
+                      <ng-template #otherRowsNoReport>
+                        <span class="no-report-badge me-2">Not reported!</span>
+                      </ng-template>
+
+                    </ng-container>
+
+                  </div>
+
+                </td>
+
+
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="table-controls"
+            style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+            <div class="pagination">
+              <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+              <span>Page {{ currentPage }} of {{ totalPages }}</span>
+              <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+            </div>
+
+          </div>
+        </div>
+
+        <div>
+          <div *ngIf="activeTab === 'monthly'">
+            <h3>Monthly Reports</h3>
+
+            <!-- ========== Top Pagination Controls ========== -->
+            <div class="table-controls"
+              style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+              <div class="pagination">
+                <button (click)="goToMonthlyPage(currentMonthlyPage - 1)"
+                  [disabled]="currentMonthlyPage === 1">Prev</button>
+                <span>Page {{ currentMonthlyPage }} of {{ totalMonthlyPages }}</span>
+                <button (click)="goToMonthlyPage(currentMonthlyPage + 1)"
+                  [disabled]="currentMonthlyPage === totalMonthlyPages">Next</button>
+              </div>
+
+            </div>
+
+            <!-- ========== MONTHLY TABLE ========== -->
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <!-- <th>Employee ID</th> -->
+                  <!-- <th>Manager ID</th> -->
+                  <!-- <th>Project ID</th> -->
+                  <!-- <th>#</th> -->
+                  <th>Month</th>
+                  <th>Year</th>
+                  <th>Total Salary</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <!-- <tr *ngFor="let monthlyReport of paginatedMonthlyReports"> -->
+                <!-- <td>{{ monthlyReport?.employee.name || '—' }}</td> -->
+                <!-- <td>{{ monthlyReport.manager?.name || '—' }}</td> -->
+                <!-- <td>{{ monthlyReport?.project.name || '—' }}</td> -->
+                <!-- <td>{{ monthlyReport?.month || '—' }}</td>
+                  <td>{{ monthlyReport?.year || '—' }}</td>
+                  <td>{{ monthlyReport?.total_volume || '—' }}</td>
+                  <td>{{ monthlyReport?.total_monthly_salary || '—' }}</td>
+                  <td>{{ monthlyReport?.created_at ? (monthlyReport.created_at | date:'medium') : '—' }}</td> -->
+                <tr *ngFor="let m of paginatedMonthlyGroups; let i = index">
+                  <!-- <td>{{ (currentMonthlyPage - 1) * monthlyPageSize + i + 1 }}</td> -->
+                  <td>{{ m.month }}</td>
+                  <td>{{ m.year }}</td>
+                  <td>{{ m.total_monthly_salary | number:'1.0-0' }}</td>
+
+                  <td>
+                    <!-- <button class="btn btn-primary btn-sm" (click)="viewMonthlyReportsDetail( m.month, m.year)">
+                      View
+                    </button> -->
+                    <button *ngIf="!(m.month === currentMonth && m.year === currentYear)" class="btn btn-primary btn-sm"
+                      (click)="viewMonthlyReportsDetail(m.month, m.year)">
+                      View
+                    </button>
+
+                  </td>
+                </tr>
+
+                <tr *ngIf="monthlyGroups.length === 0">
+                  <td colspan="4" class="text-center">No monthly reports found.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- ========== Bottom Pagination Controls ========== -->
+            <div class="table-controls"
+              style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+              <div class="pagination">
+                <button (click)="goToMonthlyPage(currentMonthlyPage - 1)"
+                  [disabled]="currentMonthlyPage === 1">Prev</button>
+                <span>Page {{ currentMonthlyPage }} of {{ totalMonthlyPages }}</span>
+                <button (click)="goToMonthlyPage(currentMonthlyPage + 1)"
+                  [disabled]="currentMonthlyPage === totalMonthlyPages">Next</button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+        <!-- <div *ngIf="activeTab === 'categories'">
+          <div class="card">
+            <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="display: inline-block; white-space: nowrap; font-size: 1.25rem; font-weight: 500;">
+                Project Categories
+              </span>
+
+              <button *ngIf="isProjectManagerOrAdmin()" class="btn btn-primary btn-sm"
+                (click)="openCreateCategoryModal()">
+                <i class="fas fa-plus"></i> Add Category
+              </button>
+            </div>
+
+
+            <div class="table-controls">
+
+              <input type="text" placeholder="Search category..." [(ngModel)]="searchCategoryTerm"
+                (input)="updateCategoryPagination()" />
+
+              <div class="table-controls">
+                <div class="pagination">
+                  <button (click)="goToCategoryPage(currentCategoryPage - 1)" [disabled]="currentCategoryPage === 1">
+                    Prev
+                  </button>
+
+                  <span>
+                    Page {{ currentCategoryPage }} of {{ totalCategoryPages }}
+                  </span>
+
+                  <button (click)="goToCategoryPage(currentCategoryPage + 1)"
+                    [disabled]="currentCategoryPage === totalCategoryPages">
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Category Name</th>
+                    <th>Created By</th>
+                    <th>Created At</th>
+                    <th>Updated At</th>
+                    <th
+                      *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'manager'">
+                      Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let category of paginatedCategories; let i = index">
+                    <td>{{ category.category_name }}</td>
+                    <td>{{ category.creator_name }}</td>
+                    <td>{{ category.created_at ? (category.created_at | date:'medium') : '—' }}</td>
+                    <td>{{ category.updated_at ? (category.updated_at | date:'medium') : '—'}}</td>
+                    <td
+                      *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'manager'">
+                      <button class="btn btn-update" (click)="openEditCategoryModal(category)">
+                        Update
+                      </button>
+                      <button class="btn btn-delete" (click)="deleteCategory(category.category_id)">
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToCategoryPage(currentCategoryPage - 1)" [disabled]="currentCategoryPage === 1">
+                  Prev
+                </button>
+
+                <span>
+                  Page {{ currentCategoryPage }} of {{ totalCategoryPages }}
+                </span>
+
+                <button (click)="goToCategoryPage(currentCategoryPage + 1)"
+                  [disabled]="currentCategoryPage === totalCategoryPages">
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+        </div> -->
+        <div *ngIf="activeTab === 'processes'">
+          <div class="card">
+            <div class="table-header"
+              style="display: flex; justify-content: space-between; align-items: center;margin-bottom: 15px;">
+
+              <span style="display: inline-block; white-space: nowrap; font-size: 1.25rem; font-weight: 500;">
+                Processes
+              </span>
+
+              <!-- Grupimi i butonave -->
+              <div style="display: flex; gap: 8px;">
+                <button
+                  *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'manager' || role === 'countrymanager' || role === 'generalmanager'"
+                  class="btn btn-primary btn-sm" (click)="openCreateCategoryModal()">
+                  <i class="fas fa-plus"></i> Add Category
+                </button>
+
+                <button
+                  *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'manager' || role === 'countrymanager' || role === 'generalmanager'"
+                  class="btn btn-primary btn-sm" (click)="openCreateProcessModal()">
+                  <i class="fas fa-plus"></i> Add Process
+                </button>
+              </div>
+            </div>
+
+
+            <div class="table-controls">
+
+              <input type="text" placeholder="Search process..." [(ngModel)]="searchProcessTerm"
+                (input)="updateProcessPagination()" />
+
+              <div class="table-controls">
+                <div class="pagination">
+                  <button (click)="goToProcessPage(currentProcessPage - 1)" [disabled]="currentProcessPage === 1">
+                    Prev
+                  </button>
+
+                  <span>
+                    Page {{ currentProcessPage }} of {{ totalProcessPages }}
+                  </span>
+
+                  <button (click)="goToProcessPage(currentProcessPage + 1)"
+                    [disabled]="currentProcessPage === totalProcessPages">
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table">
+
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Completion %</th>
+                    <th>Completed Qty</th>
+                    <th>Total Qty</th>
+                    <!-- <th>Unit</th> -->
+                    <!-- <th>Created By</th>
+                    <th>Updated At</th> -->
+                    <th>Controller</th>
+                    <th>Responsible</th>
+                    <th>Link</th>
+                    <th style="width: 150px;"
+                      *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'manager'|| role === 'countrymanager'|| role === 'generalmanager'">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  <!-- LOOP KATEGORITË -->
+                  <ng-container *ngFor="let category of categoriesWithProcesses">
+                    <!-- CATEGORY ROW -->
+                    <tr class="table-secondary category-row">
+                      <td colspan="8" style="font-weight: 600; cursor: pointer;"
+                        (click)="toggleCategory(category.category_id)">
+
+                        <i class="fas" [ngClass]="{
+         'fa-chevron-right': !expandedCategories[category.category_id],
+         'fa-chevron-down': expandedCategories[category.category_id]
+       }" style="margin-right: 8px;">
+                        </i>
+
+                        {{ category.category_name }}
+                        <span class="badge ms-2"
+                          [ngClass]="expandedCategories[category.category_id] ? 'bg-success' : 'bg-secondary'">
+                          [ {{ category.processes?.length || 0 }} Processes ]
+                        </span>
+
+                      </td>
+                      <td
+                        *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'manager' || role === 'countrymanager' || role === 'generalmanager'">
+
+                        <button class="btn btn-update me-1" (click)="openEditCategoryModal(category)"
+                          title="Update Category">
+                          <i class="fas fa-edit"></i>
+                        </button>
+
+                        <button *ngIf="!category.processes || category.processes.length === 0"
+                          class="btn btn-delete me-1" (click)="deleteCategory(category.category_id)"
+                          title="Delete Category">
+                          <i class="fas fa-trash"></i>
+                        </button>
+
+                        <button class="btn btn-primary btn-sm" title="Add Process"
+                          (click)="openCreateProcessModalCategory(category)">
+                          <i class="fas fa-plus"></i>
+                        </button>
+
+                      </td>
+                    </tr>
+
+                    <tr *ngFor="let process of category.processes" [hidden]="!expandedCategories[category.category_id]">
+
+                      <!-- <td>{{ process.title || '—' }}</td> -->
+                      <td>
+                        <a class="project-link" [routerLink]="['/dashboard/process', process.process_id]">
+                          {{ process.title || '—' }}
+                        </a>
+                      </td>
+                      <td>{{ process.description || '—' }}</td>
+                      <td>
+                        {{ process.completion_percentage != null
+                        ? (process.completion_percentage + '%')
+                        : '—' }}
+                      </td>
+                      <td>{{ process.completed_quantity ?? '—' }} {{ process.measurement_unit || '—' }}</td>
+                      <td>{{ process.total_quantity ?? '—' }} {{ process.measurement_unit || '—' }}</td>
+                      <!-- <td></td> -->
+                      <!-- <td>{{ process.creator_name }}</td>
+                      <td>{{ process.updated_at ? (process.updated_at | date:'medium') : '—' }}</td> -->
+                      <td>{{ process.controller_name ?? '—' }}</td>
+                      <td>{{ process.responsible_name ?? '—' }}</td>
+
+                      <td class="text-center">
+                        <ng-container *ngIf="process.link; else noLink">
+                          <a [href]="process.link" target="_blank" rel="noopener noreferrer" title="Open File">
+                            <i class="fa-solid fa-file file-icon"></i>
+
+                          </a>
+                        </ng-container>
+
+                        <ng-template #noLink>
+                          <span class="text-muted">-</span>
+                        </ng-template>
+                      </td>
+
+                      <td></td>
+                      <!-- <td
+                        *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'manager' || role === 'countrymanager' || role === 'generalmanager'">
+
+                        <button class="btn btn-view me-1" (click)="viewProcess(process.process_id)" title="View">
+                          <i class="fas fa-eye"></i>
+                        </button>
+
+                        <button class="btn btn-update me-1" (click)="openEditProcessModal(process.process_id)"
+                          title="Update">
+                          <i class="fas fa-edit"></i>
+                        </button>
+
+                        <button class="btn btn-delete" (click)="deleteProcess(process.process_id)" title="Delete">
+                          <i class="fas fa-trash"></i>
+                        </button>
+
+                      </td> -->
+                    </tr>
+
+
+                  </ng-container>
+
+                </tbody>
+              </table>
+            </div>
+
+
+            <div class="table-controls">
+              <div class="pagination">
+                <button (click)="goToProcessPage(currentProcessPage - 1)" [disabled]="currentProcessPage === 1">
+                  Prev
+                </button>
+
+                <span>
+                  Page {{ currentProcessPage }} of {{ totalProcessPages }}
+                </span>
+
+                <button (click)="goToProcessPage(currentProcessPage + 1)"
+                  [disabled]="currentProcessPage === totalProcessPages">
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Modal për Assign -->
+    <div *ngIf="showAssignModal" class="modal-backdrop">
+      <div class="modal">
+        <h3>Add {{ assignType === 'employee' ? 'Employee' : 'Manager' }} to Project</h3>
+
+        <!-- 🔽 Dropdown për zgjedhjen e menaxherit (vetëm kur shtojmë employee) -->
+        <div *ngIf="assignType === 'employee'" class="form-group">
+          <label for="managerSelect">Select Manager:</label>
+          <select id="managerSelect" [(ngModel)]="selectedManagerId" name="selectedManagerId" class="select-input">
+            <option [value]="''" disabled selected>Select a manager</option>
+            <option *ngFor="let m of managers" [value]="m.user_id">
+              {{ m.name }} ({{ m.email }})
+            </option>
+          </select>
+        </div>
+
+        <!-- 🔍 Search box -->
+        <input type="text" placeholder="Search {{ assignType === 'employee' ? 'employees' : 'managers' }}..."
+          [(ngModel)]="searchTerm" class="search-input" />
+
+        <!-- 🔽 Lista e përdoruesve që mund të zgjidhen -->
+        <div class="user-list">
+          <div *ngFor="let u of filteredUsers()" class="user-item" (dblclick)="addToSelected(u)">
+            {{ u.name }} ({{ u.email }})
+          </div>
+        </div>
+
+        <!-- ✅ Lista e zgjedhur -->
+        <div class="selected-list" *ngIf="selectedUsers.length > 0">
+          <h4>Selected {{ assignType === 'employee' ? 'Employees' : 'Managers' }}</h4>
+          <div class="selected-item" *ngFor="let u of selectedUsers">
+            {{ u.name }}
+            <span class="remove" (click)="removeFromSelected(u)">×</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" (click)="assignToProject()">Add Selected</button>
+          <button class="btn btn-cancel" (click)="closeAssignModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="showModal" class="modal-backdrop">
+      <div class="modal">
+        <h3>{{ editingReport ? 'Update Report' : 'Add Daily Report' }}</h3>
+
+        <!-- ====== FORM ====== -->
+        <form #reportForm="ngForm" (ngSubmit)="saveReport()" novalidate>
+
+          <!-- Employee -->
+          <div class="form-group">
+            <label for="employee">Employee</label>
+            <select id="employee" [(ngModel)]="newReport.employee_id" name="employee_id" disabled required>
+              <option *ngFor="let user of users" [value]="user.user_id">
+                {{ user.name }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" [(ngModel)]="newReport.description" name="description" rows="3"
+              placeholder="Describe today's work..." required #description="ngModel"></textarea>
+
+            <small class="text-danger" *ngIf="description.invalid && description.touched">
+              Description is required.
+            </small>
+          </div>
+
+          <!-- Work Process -->
+          <div class="form-group">
+            <label for="work_process">Work Process</label>
+            <input id="work_process" type="text" [(ngModel)]="newReport.work_process" name="work_process"
+              placeholder="e.g. Concrete pouring" required #work_process="ngModel" />
+            <small class="text-danger" *ngIf="work_process.invalid && work_process.touched">
+              Work process is required.
+            </small>
+          </div>
+
+          <!-- Volume & Salary -->
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label for="volume">Volume</label>
+              <input id="volume" type="number" step="0.01" [(ngModel)]="newReport.volume" name="volume"
+                placeholder="e.g. 50.00" required min="0.01" #volume="ngModel" />
+              <small class="text-danger" *ngIf="volume.invalid && volume.touched">
+                Volume is required and must be greater than 0.
+              </small>
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label for="salary">Daily Net Salary (€)</label>
+              <input id="salary" type="number" step="0.01" [(ngModel)]="newReport.daily_net_salary"
+                name="daily_net_salary" placeholder="e.g. 80.00" required min="0.01" #daily_net_salary="ngModel" />
+              <small class="text-danger" *ngIf="daily_net_salary.invalid && daily_net_salary.touched">
+                Salary is required and must be greater than 0.
+              </small>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-primary btn-save" [disabled]="reportForm.invalid">
+              {{ editingReport ? 'Update' : 'Save' }}
+            </button>
+
+            <button type="button" class="btn btn-cancel" (click)="closeModal()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+  </div>
+
+  <div *ngIf="showBulkReportModal" class="modal-backdrop">
+    <div class="modal bulk-report-modal">
+      <h3>Report For All Users - {{ reportDateISO }}</h3>
+
+      <form #bulkReportForm="ngForm" novalidate>
+
+        <!-- Header -->
+        <div class="bulk-report-scroll">
+          <div class="bulk-report-header grid-container">
+            <div class="col">Name</div>
+            <div class="col">Notes</div>
+            <div class="col">Attendance Status</div>
+            <div class="col">Category</div>
+            <div class="col">Work Process</div>
+            <div class="col">Volume</div>
+            <div class="col">Working Hours</div>
+
+
+            <div class="col" *ngIf="anyUserHasEUR()">Daily Net (EUR)</div>
+            <div class="col" *ngIf="anyUserHasEUR()">Exchange Rate</div>
+            <div class="col">Daily Net (ALL)</div>
+            <div class="col">Diet</div>
+            <div class="col">Daily Net + Diet(ALL)</div>
+
+            <!-- <div class="col">Currency</div> -->
+          </div>
+
+
+          <!-- Rows -->
+          <div *ngFor="let user of managerUsers" class="bulk-report-row grid-container">
+
+            <!-- Name -->
+            <div class="col">{{ user.name }}</div>
+
+            <!-- Notes -->
+            <div class="col">
+              <input type="text" [(ngModel)]="user.report.description" name="description_{{ user.user_id }}"
+                placeholder="Notes" />
+            </div>
+
+            <!-- Attendance Status -->
+            <div class="col">
+              <select [(ngModel)]="user.report.status" name="status_{{ user.user_id }}" required
+                (change)="onStatusChange(user)">
+                <option value="" disabled selected>Select status</option>
+                <option value="Prezent">Prezent</option>
+                <option value="Prezent Pa Diet">Prezent Pa Diet</option>
+                <option value="Prezent Pa Fjetje">Prezent Pa Fjetje</option>
+                <option value="Leje">Leje Vjetore</option>
+                <option value="Leje Sociale">Leje Sociale</option>
+                <option value="Feste Zyrtare">Feste Zyrtare</option>
+                <option value="Raport">Raport Mjeksor</option>
+                <option value="Raport Mjeksor Pa Pagese">Raport Mjeksor Pa Pagese</option>
+                <option value="Mungese pa arsye">Mungese pa arsye</option>
+                <option value="Mungese me arsye">Mungese me arsye</option>
+                <option value="Dite Pushimi">Dite Pushimi Pa Transferte</option>
+                <option value="Dite Pushimi Me Transferte">Dite Pushimi Me Transferte</option>
+              </select>
+            </div>
+
+            <!-- Work Process -->
+            <!-- <div class="col">
+              <input type="text" [(ngModel)]="user.report.work_process" name="wp_{{ user.user_id }}"
+                placeholder="Work Process" required />
+            </div> -->
+            <!-- <div class="col">
+              <ng-container *ngIf="user.report.status === 'Prezent' || user.report.status === 'Prezent Pa Diet' || user.report.status === 'Prezent Pa Fjetje'; else readonlyProcess">
+                <select [(ngModel)]="user.report.selectedProcess" (ngModelChange)="onProcessSelect(user)"
+                  name="wp_{{ user.user_id }}" required>
+                  <option value="" disabled selected>Select Work Process</option>
+                  <ng-container *ngFor="let category of categoriesWithProcesses">
+                    <optgroup [label]="category.category_name" *ngIf="category.processes?.length > 0">
+                      <option *ngFor="let process of category.processes" [ngValue]="process">
+                        {{ process.title }}
+                      </option>
+                    </optgroup>
+                  </ng-container>
+                </select>
+              </ng-container>
+
+              <ng-template #readonlyProcess>
+                <input type="text" [(ngModel)]="user.report.work_process" name="wp_{{ user.user_id }}" readonly />
+              </ng-template>
+            </div> -->
+            <!-- CATEGORY -->
+            <div class="col">
+              <ng-container *ngIf="user.report.status === 'Prezent'
+      || user.report.status === 'Prezent Pa Diet'
+      || user.report.status === 'Prezent Pa Fjetje'; else readonlyCategory">
+
+                <select [(ngModel)]="user.report.selectedCategory" (ngModelChange)="onCategorySelect(user)"
+                  name="cat_{{ user.user_id }}" required>
+                  <option value="" disabled selected>Select Category</option>
+                  <option *ngFor="let category of categoriesWithProcesses" [ngValue]="category">
+                    {{ category.category_name }} ({{ category.processes?.length || 0 }})
+                  </option>
+                </select>
+              </ng-container>
+
+              <ng-template #readonlyCategory>
+                <input type="text" [value]="user.report.selectedCategory?.category_name" readonly />
+              </ng-template>
+            </div>
+
+            <!-- WORK PROCESS -->
+            <div class="col">
+              <ng-container *ngIf="user.report.status === 'Prezent'
+      || user.report.status === 'Prezent Pa Diet'
+      || user.report.status === 'Prezent Pa Fjetje'; else readonlyProcess">
+
+                <select [(ngModel)]="user.report.selectedProcess" (ngModelChange)="onProcessSelect(user)"
+                  name="wp_{{ user.user_id }}" required>
+                  <option value="" disabled selected>Select Work Process</option>
+                  <option *ngFor="let process of user.report.availableProcesses" [ngValue]="process">
+                    {{ process.title }}
+                  </option>
+                </select>
+              </ng-container>
+
+              <ng-template #readonlyProcess>
+                <input type="text" [(ngModel)]="user.report.work_process" name="wp_{{ user.user_id }}" readonly />
+              </ng-template>
+            </div>
+
+            <!-- Volume -->
+            <!-- <div class="col">
+              <input type="number" step="0.01" [(ngModel)]="user.report.volume" name="vol_{{ user.user_id }}"
+                placeholder="Volume" required />
+            </div> -->
+
+            <div class="col">
+              <ng-container *ngIf="
+      user.report.status === 'Prezent' ||
+      user.report.status === 'Prezent Pa Diet' ||
+      user.report.status === 'Prezent Pa Fjetje';
+      else readonlyVolume">
+
+                <input type="number" step="0.01" min="0" [(ngModel)]="user.report.volume" name="vol_{{ user.user_id }}"
+                  placeholder="Volume" required />
+              </ng-container>
+
+              <ng-template #readonlyVolume>
+                <input type="number" [(ngModel)]="user.report.volume" name="vol_{{ user.user_id }}" readonly />
+              </ng-template>
+            </div>
+
+
+            <!-- Working Hours -->
+            <!-- <div class="col">
+              <input type="number" step="0.25" min="0" max="24" [(ngModel)]="user.report.working_hours"
+                name="wh_{{ user.user_id }}" (input)="onWorkingHoursChange(user)" placeholder="Working Hours" required
+                [readonly]="user.report.status !== 'Prezent'" />
+            </div> -->
+            <div class="col">
+              <input type="number" step="1" min="0" max="8" [(ngModel)]="user.report.working_hours"
+                name="wh_{{ user.user_id }}" (input)="onWorkingHoursInput(user, $event)" placeholder="Working Hours"
+                required
+                [readonly]="user.report.status !== 'Prezent' && user.report.status !== 'Prezent Pa Diet'  && user.report.status !== 'Prezent Pa Fjetje'" />
+            </div>
+
+
+            <!-- Daily Net EUR -->
+            <div class="col" *ngIf="anyUserHasEUR()">
+              <input type="number" [(ngModel)]="user.report.daily_net_salary_eur" name="sal_eur_{{ user.user_id }}"
+                readonly />
+            </div>
+
+            <!-- Exchange Rate -->
+            <div class="col" *ngIf="anyUserHasEUR()">
+              <div class="styled-field">
+                {{ user.report.exchange_rate | number:'1.4-4' }}
+              </div>
+            </div>
+            <input type="number" [value]="user.report.daily_net_salary_all" readonly />
+
+            <!-- Diet -->
+            <div class="col">
+              <input type="text" [value]="user.report.diet ?? ''" readonly />
+            </div>
+            <!-- Daily Net ALL -->
+            <div class="col">
+              <input type="number" [(ngModel)]="user.report.daily_net_salary" name="sal_{{ user.user_id }}" readonly />
+            </div>
+            <!-- Currency -->
+            <!-- <div class="col">
+              <input type="text" [value]="user.report.salary_currency" readonly />
+            </div> -->
+          </div>
+
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" (click)="submitBulkReports()">Submit Reports</button>
+          <button type="button" class="btn btn-cancel" (click)="closeBulkReportModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Uploading Modal -->
+  <div *ngIf="isUploading" class="upload-backdrop">
+    <div class="upload-modal">
+      <div class="spinner"></div>
+      <p>{{ uploadProgressText }}</p>
+    </div>
+  </div>
+
+  <app-project-update-modal
+    *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo'"
+    [visible]="updateModalVisible" [project]="selectedProject" (closed)="updateModalVisible = false"
+    (updated)="loadProjectDetails(projectId)">
+  </app-project-update-modal>
+
+  <!-- Component HTML -->
+  <div *ngIf="showGenerateModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Generate Monthly Report for Project</h3>
+
+      <div class="form-group">
+        <label for="month">Month</label>
+        <select id="month" [(ngModel)]="selectedMonth">
+          <option *ngFor="let m of months" [value]="m.value">{{ m.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="year">Year</label>
+        <input type="number" id="year" [(ngModel)]="selectedYear" min="2000" max="2100">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="generateMonthlyReport()">Generate</button>
+        <button class="btn btn-cancel" (click)="closeGenerateModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showCategoryModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>{{ editingCategory ? 'Update Category' : 'Add Category' }}</h3>
+
+      <form #categoryForm="ngForm" (ngSubmit)="saveCategory()" novalidate>
+
+        <div class="form-group">
+          <label for="category_name">Category Name</label>
+          <input id="category_name" type="text" [(ngModel)]="newCategory.category_name" name="category_name" required
+            placeholder="Enter category name" />
+          <small class="text-danger" *ngIf="categoryForm.submitted && !newCategory.category_name">
+            Category name is required.
+          </small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">
+            {{ editingCategory ? 'Update' : 'Add' }}
+          </button>
+          <button type="button" class="btn btn-cancel" (click)="closeCategoryModal()">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="showProcessModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>
+        {{ editingProcess
+        ? 'Update Process'
+        : addingProcessFromCategory
+        ? 'Add Process to ' + selectedCategory?.category_name
+        : 'Add Process'
+        }}
+      </h3>
+
+      <form #processForm="ngForm" (ngSubmit)="saveProcess(processForm)" novalidate>
+
+
+
+        <!-- New Fields -->
+        <!-- Title -->
+        <div class="form-group">
+          <label for="process_title">Title</label>
+          <input id="process_title" type="text" [(ngModel)]="newProcess.title" name="title" #title="ngModel" required
+            placeholder="Enter process title" />
+          <small class="text-danger" *ngIf="processForm.submitted && title.invalid">
+            Title is required.
+          </small>
+        </div>
+
+        <!-- Description -->
+        <!-- <div class="form-group">
+          <label for="process_description">Description</label>
+          <input id="process_description" type="text" [(ngModel)]="newProcess.description" name="description"
+            #description="ngModel" required placeholder="Enter process description" />
+          <small class="text-danger" *ngIf="processForm.submitted && description.invalid">
+            Description is required.
+          </small>
+        </div> -->
+        <div class="form-group">
+          <label for="process_description">Description</label>
+          <input id="process_description" type="text" [(ngModel)]="newProcess.description" name="description"
+            #description="ngModel" placeholder="Enter process description" />
+        </div>
+
+
+        <!-- Total Quantity -->
+        <!-- <div class="form-group">
+          <label for="total_quantity">Total Quantity</label>
+          <input id="total_quantity" type="number" [(ngModel)]="newProcess.total_quantity" name="total_quantity"
+            #totalQuantity="ngModel" required min="0" placeholder="Enter total quantity" />
+          <small class="text-danger" *ngIf="processForm.submitted && totalQuantity.invalid">
+            Total quantity is required.
+          </small>
+        </div> -->
+        <div class="form-group">
+          <label for="total_quantity">Total Quantity</label>
+          <input id="total_quantity" type="number" [(ngModel)]="newProcess.total_quantity" name="total_quantity"
+            placeholder="Enter total quantity" />
+        </div>
+
+
+        <!-- Measurement Unit -->
+        <!-- <div class="form-group">
+          <label for="measurement_unit">Measurement Unit</label>
+          <input id="measurement_unit" type="text" [(ngModel)]="newProcess.measurement_unit" name="measurement_unit"
+            #measurementUnit="ngModel" required placeholder="e.g. kg, pcs, hours" />
+          <small class="text-danger" *ngIf="processForm.submitted && measurementUnit.invalid">
+            Measurement unit is required.
+          </small>
+        </div> -->
+        <div class="form-group">
+          <label for="measurement_unit">Measurement Unit</label>
+          <input id="measurement_unit" type="text" [(ngModel)]="newProcess.measurement_unit" name="measurement_unit"
+            placeholder="e.g. kg, pcs, hours" />
+        </div>
+
+
+        <!-- <div class="form-group">
+          <label for="category_select">Category</label>
+          <select id="category_select" [(ngModel)]="newProcess.category_id" name="category_id" #categorySelect="ngModel"
+            (change)="onCategoryChange()" required>
+            <option value="" disabled>Select Category</option>
+
+            <option *ngFor="let c of categories" [value]="c.category_id">
+              {{ c.category_name }}
+            </option>
+
+            <option value="add_category">Add Category</option>
+          </select>
+
+          <small class="text-danger" *ngIf="processForm.submitted && categorySelect.invalid">
+            Category is required.
+          </small>
+        </div> -->
+
+
+        <div class="form-group">
+          <label for="responsible_id">Responsible</label>
+          <select id="responsible_id" [(ngModel)]="newProcess.responsible_id" name="responsible_id"
+            (ngModelChange)="onResponsibleChange()">
+
+            <option value="">Select Responsible</option>
+            <option *ngFor="let u of processUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+          </select>
+        </div>
+        <!-- <div class="form-group">
+          <label>Responsible</label>
+
+          <input type="text" class="form-control mb-2" placeholder="Search responsible..."
+            [(ngModel)]="responsibleSearch" (input)="filterResponsibleUsers()" />
+
+          <select class="form-control" [(ngModel)]="newProcess.responsible_id" name="responsible_id">
+
+            <option value="">Select Responsible</option>
+
+            <option *ngFor="let u of filteredResponsibleUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+
+          </select>
+        </div> -->
+
+
+        <!-- Controller -->
+        <!-- <div class="form-group">
+          <label for="controller_id">Controller</label>
+          <select id="controller_id" [(ngModel)]="newProcess.controller_id" name="controller_id" required>
+            <option value="" disabled>Select Controller</option>
+            <option *ngFor="let u of processUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+          </select>
+        </div> -->
+        <div class="form-group">
+          <label for="controller_id">Controller</label>
+          <select id="controller_id" [(ngModel)]="newProcess.controller_id" name="controller_id">
+
+            <option value="">Select Controller</option>
+            <option *ngFor="let u of processUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+          </select>
+        </div>
+        <!-- <div class="form-group">
+          <label>Controller</label>
+
+          <input type="text" class="form-control mb-2" placeholder="Search controller..." [(ngModel)]="controllerSearch"
+            (input)="filterControllerUsers()" />
+
+          <select class="form-control" [(ngModel)]="newProcess.controller_id" name="controller_id">
+
+            <option value="">Select Controller</option>
+
+            <option *ngFor="let u of filteredControllerUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+
+          </select>
+        </div> -->
+
+
+        <!-- Link (visible only for Responsible or Admin/HR) -->
+        <div class="form-group" *ngIf="canEditLinkField">
+          <label for="process_link">Link</label>
+          <input id="process_link" type="url" [(ngModel)]="newProcess.link" name="link"
+            placeholder="Enter SharePoint or external link" />
+        </div>
+
+        <div class="form-group" *ngIf="!addingProcessFromCategory">
+          <label for="category_select">Category</label>
+          <select id="category_select" [(ngModel)]="newProcess.category_id" name="category_id" #categorySelect="ngModel"
+            (change)="onCategoryChange()" required>
+
+            <option value="" disabled>Select Category</option>
+
+            <option *ngFor="let c of categories" [value]="c.category_id">
+              {{ c.category_name }}
+            </option>
+
+            <option value="add_category">Add Category</option>
+          </select>
+
+          <small class="text-danger" *ngIf="processForm.submitted && categorySelect.invalid">
+            Category is required.
+          </small>
+        </div>
+
+
+        <div class="form-group" *ngIf="addingProcessFromCategory">
+          <label>Category</label>
+          <input type="text" class="form-control" [value]="selectedCategory?.category_name" readonly />
+        </div>
+
+
+
+        <!-- Inline Add Category -->
+        <div *ngIf="addingCategoryInline" class="form-group">
+          <label for="inline_category_name">New Category</label>
+          <input id="inline_category_name" type="text" [(ngModel)]="newCategory.category_name"
+            name="inline_category_name" placeholder="Enter new category" required />
+          <small class="text-danger" *ngIf="processForm.submitted && !newCategory.category_name">
+            Category name is required.
+          </small>
+          <div class="mt-2">
+            <button type="button" class="btn btn-sm btn-primary" (click)="saveCategoryInline()">Add</button>
+            <button type="button" class="btn btn-sm btn-cancel" (click)="cancelAddCategoryInline()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">{{ editingProcess ? 'Update' : 'Add' }}</button>
+          <button type="button" class="btn btn-cancel" (click)="closeProcessModal()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+
+  <div *ngIf="showProjectModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>{{ editingProject ? 'Update Project' : 'Add Project' }}</h3>
+
+      <form #projectForm="ngForm" (ngSubmit)="saveProject()" novalidate>
+
+
+        <div class="form-group">
+          <label for="name">Project Name</label>
+          <input id="name" type="text" [(ngModel)]="newProject.name" name="name" required #name="ngModel" />
+
+          <small class="text-danger" *ngIf="name.invalid && name.touched">
+            Project name is required
+          </small>
+        </div>
+        <div class="form-group">
+          <label>Company / Subsidiary</label>
+
+          <select [(ngModel)]="selectedOrg" name="selectedOrg" required #selectedOrgCtrl="ngModel"
+            (change)="onOrgChange()" [compareWith]="compareOrg">
+            <option value="">Select Company or Subsidiary</option>
+
+            <optgroup label="Companies">
+              <option *ngFor="let c of companies" [ngValue]="{ type: 'company', company_id: c.company_id }">
+                {{ c.name }}
+              </option>
+            </optgroup>
+
+            <optgroup label="Subsidiaries">
+              <option *ngFor="let s of subsidiaries"
+                [ngValue]="{ type: 'subs', subs_id: s.subs_id, company_id: s.company_id }">
+                {{ s.subs_name }}
+              </option>
+            </optgroup>
+          </select>
+
+          <small class="text-danger" *ngIf="selectedOrgCtrl.invalid && selectedOrgCtrl.touched">
+            Please select company or subsidiary
+          </small>
+        </div>
+
+        <!-- Manager list (filtered by company) -->
+        <div class="form-group">
+          <label for="manager">Manager</label>
+          <div class="custom-select-wrapper">
+            <select id="manager" [(ngModel)]="newProject.manager_id" name="manager_id" required #manager="ngModel">
+              <option value="">Select Manager</option>
+              <option *ngFor="let m of filteredManagers" [ngValue]="m.user_id">
+                {{ m.name }}
+              </option>
+            </select>
+          </div>
+
+          <small class="text-danger" *ngIf="manager.invalid && manager.touched">
+            Please select a manager
+          </small>
+        </div>
+        <div class="form-group">
+          <label for="status">Project Status</label>
+          <select id="status" [(ngModel)]="newProject.status" name="status" required #status="ngModel">
+            <option value="">Select Status</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Ongoing">On Going</option>
+            <option value="Pending">Pending</option>
+            <option value="Closed">Closed</option>
+          </select>
+
+          <small class="text-danger" *ngIf="status.invalid && status.touched">
+            Please select a project status
+          </small>
+        </div>
+        <div class="form-group">
+          <label for="is_transfert">Transfer</label>
+          <select id="is_transfert" [(ngModel)]="newProject.is_transfert" name="is_transfert">
+            <option [ngValue]="0">Pa Transferte</option>
+            <option [ngValue]="1">Me Transferte</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="diet">Diet</label>
+          <input id="diet" type="number" [(ngModel)]="newProject.diet" name="diet" min="0"
+            placeholder="Enter diet (optional)" />
+        </div>
+        <div class="form-group">
+          <label for="currency">Currency</label>
+          <select id="currency" [(ngModel)]="newProject.currency" name="currency" required #currency="ngModel">
+            <option value="">Select Currency</option>
+            <option value="ALL">ALL</option>
+            <option value="EUR">EUR</option>
+          </select>
+
+          <small class="text-danger" *ngIf="currency.invalid && currency.touched">
+            Please select a currency
+          </small>
+        </div>
+
+
+        <!-- <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" [(ngModel)]="newProject.description" name="description" rows="3"></textarea>
+        </div> -->
+        <div class="form-group">
+          <label for="description"> Description </label>
+          <textarea id="description" [(ngModel)]="newProject.description" name="description" rows="3" required
+            #description="ngModel"></textarea>
+          <small class="text-danger" *ngIf="description.invalid && description.touched">
+            Description is required
+          </small>
+        </div>
+
+        <!-- Start Date -->
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input id="start_date" type="date" [(ngModel)]="newProject.start_date" name="start_date" />
+        </div>
+
+        <!-- End Date -->
+        <div class="form-group">
+          <label for="end_date">End Date</label>
+          <input id="end_date" type="date" [(ngModel)]="newProject.end_date" name="end_date" [attr.min]="minEndDate" />
+        </div>
+
+
+        <!-- Actions -->
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-save">
+            {{ editingProject ? 'Update' : 'Add' }}
+          </button>
+          <button type="button" class="btn btn-cancel" (click)="closeProjectModal()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>

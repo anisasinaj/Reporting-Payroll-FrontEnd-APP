@@ -1,0 +1,481 @@
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="projects-container">
+  <!-- Header me Add Contracts -->
+  <div class="projects-header" style="display: flex; align-items: center; gap: 10px;">
+    <h2 style="flex-grow: 1;">All Operation & Maintenance</h2>
+
+    <button
+      *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'|| role === 'manager' || role === 'admmanager'|| role === 'generalmanager'|| role === 'countrymanager'"
+      class="btn btn-primary" (click)="openAddContractModal()">
+      <i class="fas fa-plus"></i> Add Operation & Maintenance
+    </button>
+
+    <button class="btn btn-primary" (click)="exportContractsExcel()">
+      <i class="fas fa-file-excel"></i> Export Excel
+    </button>
+
+    <button class="btn btn-primary" (click)="exportContractsPDF()">
+      <i class="fas fa-file-pdf"></i> Export PDF
+    </button>
+  </div>
+
+  <!-- Loading / Error -->
+  <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+
+  <div class="table-controls">
+    <input type="text" placeholder="Search..." [(ngModel)]="searchTerm" (input)="updatePagination()" />
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <table *ngIf="contracts.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Contract Type</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Client Name</th>
+        <th>System Size</th>
+        <th>Company</th>
+        <th>Subsidiary</th>
+        <th>Created By</th>
+        <th *ngIf="role !== 'employee'">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let contract of paginatedContracts" [ngClass]="{'contract-overdue': isOverdue(contract)}">
+        <td>{{ contract?.name || '—' }}</td>
+        <td>{{ contract?.description || '—' }}</td>
+        <td>{{ contract?.contract_type || '—' }}</td>
+        <td>{{ contract?.start_date ? (contract.start_date | date:'shortDate') : '—' }}</td>
+        <td>{{ contract?.end_date ? (contract.end_date | date:'shortDate') : '—' }}</td>
+        <td>{{ contract?.client_name || '—' }}</td>
+        <td>{{ contract?.system_size_kwp || '—' }}</td>
+        <td>{{ contract?.company_name || '—' }}</td>
+        <td>{{ contract?.subs_name || '—' }}</td>
+        <td>{{ contract?.creator_name || '—' }}</td>
+        <td *ngIf="role !== 'employee'" class="actions">
+          <button
+            *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'|| role === 'manager'|| role === 'admmanager' || role === 'generalmanager'|| role === 'countrymanager'"
+            class="btn btn-update" (click)="openEditContractModal(contract)">
+            <i class="fas fa-edit"></i> Update
+          </button>
+
+          <button
+            *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'|| role === 'manager' || role === 'admmanager'|| role === 'generalmanager'|| role === 'countrymanager'"
+            class="btn btn-delete" (click)="deleteContract(contract.contract_id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+
+          <button
+            *ngIf="role === 'administrator' || role === 'hr' || role === 'manager' || role === 'admmanager'|| role === 'hrmanagement' || role === 'coo' || role === 'generalmanager'|| role === 'countrymanager'"
+            class="btn btn-info" (click)="viewContractDetails(contract.contract_id)">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="table-controls">
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <div *ngIf="contracts.length > 0" class="total-entry">
+    Total Operation & Maintenance: {{ contracts.length }}
+  </div>
+  <div *ngIf="contracts.length === 0 && !loading">No Operation & Maintenance found</div>
+
+  <!-- Modal për Add / Update Contract -->
+  <!-- <div *ngIf="showModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>{{ editingContract ? 'Update Contract' : 'Add Contract' }}</h3>
+
+      <form #contractForm="ngForm" (ngSubmit)="saveContract()" novalidate>
+        <div class="form-group">
+          <label for="name">Contract Name</label>
+          <input id="name" type="text" [(ngModel)]="newContract.name" name="name" required #name="ngModel" />
+          <small class="text-danger" *ngIf="name.invalid && name.touched">Contract name is required</small>
+        </div>
+
+        <div class="form-group">
+          <label for="company_id">Company</label>
+          <div class="custom-select-wrapper">
+            <select id="company_id" [(ngModel)]="newContract.company_id" name="company_id" required #company_id="ngModel">
+              <option value="">Select Company</option>
+              <option *ngFor="let c of companies" [value]="c.company_id">{{ c.name }}</option>
+            </select>
+          </div>
+          <small class="text-danger" *ngIf="company_id.invalid && company_id.touched">Please select a company</small>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" [(ngModel)]="newContract.description" name="description" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input id="start_date" type="date" [(ngModel)]="newContract.start_date" name="start_date" />
+        </div>
+
+        <div class="form-group">
+          <label for="end_date">End Date</label>
+          <input id="end_date" type="date" [(ngModel)]="newContract.end_date" name="end_date" [attr.min]="minEndDate" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-save">{{ editingContract ? 'Update' : 'Add' }}</button>
+          <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div> -->
+
+  <!-- <div *ngIf="showModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>{{ editingContract ? 'Update Operation & Maintenance' : 'Add Operation & Maintenance' }}</h3>
+
+      <form #contractForm="ngForm" (ngSubmit)="saveContract()" novalidate>
+
+        <div class="form-group">
+          <label for="name">Operation & Maintenance Name</label>
+          <input id="name" type="text" [(ngModel)]="newContract.name" name="name" required #name="ngModel" />
+          <small class="text-danger" *ngIf="name.invalid && name.touched">
+            Operation & Maintenance name is required
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Company / Subsidiary</label>
+
+          <select [(ngModel)]="selectedOrg" name="selectedOrg" required #selectedOrgCtrl="ngModel"
+            (change)="onOrgChange()" [compareWith]="compareOrg">
+            <option value="">Select Company or Subsidiary</option>
+
+            <optgroup label="Companies">
+              <option *ngFor="let c of companies" [ngValue]="{ type: 'company', company_id: c.company_id }">
+                {{ c.name }}
+              </option>
+            </optgroup>
+
+            <optgroup label="Subsidiaries">
+              <option *ngFor="let s of subsidiaries" [ngValue]="{
+                type: 'subs',
+                subs_id: s.subs_id,
+                company_id: s.company_id
+              }">
+                {{ s.subs_name }}
+              </option>
+            </optgroup>
+          </select>
+
+          <small class="text-danger" *ngIf="selectedOrgCtrl.invalid && selectedOrgCtrl.touched">
+            Please select company or subsidiary
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" [(ngModel)]="newContract.description" name="description" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input id="start_date" type="date" [(ngModel)]="newContract.start_date" name="start_date" />
+        </div>
+
+        <div class="form-group">
+          <label for="end_date">End Date</label>
+          <input id="end_date" type="date" [(ngModel)]="newContract.end_date" name="end_date" [attr.min]="minEndDate" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-save">
+            {{ editingContract ? 'Update' : 'Add' }}
+          </button>
+          <button type="button" class="btn btn-cancel" (click)="closeModal()">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div> -->
+
+</div>
+
+<div class="modal-backdrop" *ngIf="showAddContractModal">
+  <div class="modal">
+    <h3>{{ editingContract ? 'Update Operation & Maintenance' : 'Add Operation & Maintenance' }}</h3>
+
+    <form (ngSubmit)="saveContract()">
+
+      <!-- Name -->
+      <div class="form-group">
+        <label for="contractName">Name</label>
+        <input id="contractName" type="text" [(ngModel)]="newContract.name" name="name" required #name="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="name.invalid && name.touched">Name is required</small>
+      </div>
+      <!-- Description -->
+      <div class="form-group">
+        <label for="contractDescription">Description</label>
+        <textarea id="contractDescription" [(ngModel)]="newContract.description" name="description"
+          class="form-control"></textarea>
+      </div>
+
+
+      <!-- Client -->
+      <div class="form-group">
+        <label for="contractClient">Client</label>
+        <select id="contractClient" [(ngModel)]="newContract.client_id" name="client_id" required #client="ngModel"
+          class="form-control">
+          <option [ngValue]="null">Select Client</option>
+          <option *ngFor="let client of allClients" [ngValue]="client.client_id">{{ client.name }}</option>
+        </select>
+        <small class="text-danger" *ngIf="client.invalid && client.touched">Client is required</small>
+      </div>
+
+      <!-- Contract Connection -->
+      <div class="form-group">
+        <label for="contractConnection">Contract Connection</label>
+        <select id="contractConnection" [(ngModel)]="newContract.contract_connection" name="contract_connection"
+          required #connection="ngModel" class="form-control">
+          <option [ngValue]="null" selected>Select connection</option>
+          <option value="Kontrate e Jashtme">Kontrate e Jashtme</option>
+          <option value="Kontrate e Brendshme">Kontrate e Brendshme</option>
+        </select>
+        <small class="text-danger" *ngIf="connection.invalid && connection.touched">Contract Connection is
+          required</small>
+      </div>
+
+      <!-- Company / Subsidiary -->
+      <div class="form-group">
+        <label for="contractOrg">Company / Subsidiary</label>
+        <select id="contractOrg" [(ngModel)]="selectedOrg" name="selectedOrg" required #selectedOrgCtrl="ngModel"
+          (change)="onContractOrgChange()" [compareWith]="compareOrg" class="form-control">
+          <option [ngValue]="null">Select Company or Subsidiary</option>
+          <optgroup label="Companies">
+            <option *ngFor="let c of companies" [ngValue]="{ type: 'company', company_id: c.company_id, name: c.name }">
+              {{ c.name }}
+            </option>
+          </optgroup>
+          <optgroup label="Subsidiaries">
+            <option *ngFor="let s of subsidiaries"
+              [ngValue]="{ type: 'subs', subs_id: s.subs_id, company_id: s.company_id, name: s.subs_name }">
+              {{ s.subs_name }}
+            </option>
+          </optgroup>
+        </select>
+        <small class="text-danger" *ngIf="selectedOrgCtrl.invalid && selectedOrgCtrl.touched">
+          Please select company or subsidiary
+        </small>
+      </div>
+
+      <!-- Price -->
+      <div class="form-group">
+        <label for="contractPrice">Price</label>
+        <input id="contractPrice" type="number" [(ngModel)]="newContract.price" name="price" required #price="ngModel"
+          class="form-control">
+        <small class="text-danger" *ngIf="price.invalid && price.touched">Price is required</small>
+      </div>
+      <!-- Duration -->
+      <div class="form-group">
+        <label for="contractDuration">Duration (Years)</label>
+
+        <select id="contractDuration" [(ngModel)]="newContract.duration_years" name="duration_years" required
+          #duration="ngModel" class="form-control" (ngModelChange)="onDurationChange($event)">
+          <option *ngFor="let d of [1,2,3]" [ngValue]="d">
+            {{ d }}
+          </option>
+        </select>
+
+        <small class="text-danger" *ngIf="duration.invalid && duration.touched">
+          Duration is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="totalMaintenances">
+          Total Maintenances
+        </label>
+
+        <select id="totalMaintenances" class="form-control" name="total_maintenances"
+          [(ngModel)]="newContract.total_maintenances" required>
+
+          <option *ngFor="let m of maintenanceOptions" [ngValue]="m">
+            {{ m }}
+          </option>
+
+        </select>
+      </div>
+
+      <!-- Paid -->
+      <div class="form-group">
+        <label for="contractIsPayed">Is Payed</label>
+        <select id="contractIsPayed" [(ngModel)]="newContract.is_payed" name="is_payed" required #isPayed="ngModel"
+          class="form-control">
+          <option [ngValue]="true">Yes</option>
+          <option [ngValue]="false">No</option>
+        </select>
+        <small class="text-danger" *ngIf="isPayed.invalid && isPayed.touched">Please select</small>
+      </div>
+
+
+      <!-- Contract Type -->
+      <div class="form-group">
+        <label for="contractType">Contract Type</label>
+        <select id="contractType" [(ngModel)]="newContract.contract_type" name="contract_type" required #type="ngModel"
+          class="form-control">
+          <option [ngValue]="null" selected>Select contract type</option>
+          <option value="Pakete e plote">Pakete e plote</option>
+          <option value="Vetem pastrim panelesh">Vetem pastrim panelesh</option>
+          <option value="Vetem kontroll teknik">Vetem kontroll teknik</option>
+        </select>
+        <small class="text-danger" *ngIf="type.invalid && type.touched">Contract Type is required</small>
+      </div>
+
+      <!-- System Type -->
+      <div class="form-group">
+        <label for="systemType">System Type</label>
+        <select id="systemType" [(ngModel)]="newContract.system_type" name="system_type" class="form-control">
+          <option [ngValue]="null" selected>Select system type</option>
+          <option value="Park Fotovoltaik">Park Fotovoltaik</option>
+          <option value="Vetekonsum">Vetekonsum</option>
+          <option value="Stacion karikimi">Stacion karikimi</option>
+        </select>
+      </div>
+
+      <!-- System Size -->
+      <div class="form-group">
+        <label for="systemSize">System Size (kWp)</label>
+        <input id="systemSize" type="number" step="0.01" [(ngModel)]="newContract.system_size_kwp"
+          name="system_size_kwp" class="form-control">
+      </div>
+
+      <!-- Structure Type -->
+      <div class="form-group">
+        <label for="structureType">Structure Type</label>
+        <select id="structureType" [(ngModel)]="newContract.structure_type" required #type="ngModel"
+          name="structure_type" class="form-control">
+          <option [ngValue]="null" selected>Select structure type</option>
+          <option value="Toke">Toke</option>
+          <option value="Sanduic">Sanduic</option>
+          <option value="Tarrace e sheshte">Tarrace e sheshte</option>
+          <option value="Tjegull">Tjegull</option>
+          <option value="Tjeter">Tjeter</option>
+        </select>
+      </div>
+
+      <!-- <div class="checkbox-group">
+        <label>
+          <input type="checkbox" [checked]="newContract.included_services?.includes('A')"
+            (change)="toggleService('A', $event)">
+          A
+        </label>
+
+        <label>
+          <input type="checkbox" [checked]="newContract.included_services?.includes('B')"
+            (change)="toggleService('B', $event)">
+          B
+        </label>
+
+        <label>
+          <input type="checkbox" [checked]="newContract.included_services?.includes('C')"
+            (change)="toggleService('C', $event)">
+          C
+        </label>
+      </div> -->
+      <div class="form-group">
+        <label>Included Services</label>
+
+        <div class="checkbox-group">
+          <label>
+            <input type="checkbox" [checked]="newContract.included_services?.includes('A')"
+              (change)="toggleService('A', $event)">
+            A
+          </label>
+
+          <label>
+            <input type="checkbox" [checked]="newContract.included_services?.includes('B')"
+              (change)="toggleService('B', $event)">
+            B
+          </label>
+
+          <label>
+            <input type="checkbox" [checked]="newContract.included_services?.includes('C')"
+              (change)="toggleService('C', $event)">
+            C
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="form-group">
+        <label for="contactPerson">Contact Person</label>
+        <input id="contactPerson" type="text" [(ngModel)]="newContract.contact_person" name="contact_person"
+          class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="contactPhone">Contact Phone</label>
+        <input id="contactPhone" type="text" [(ngModel)]="newContract.contact_phone" name="contact_phone"
+          class="form-control">
+      </div>
+
+      <!-- Project Code -->
+      <div class="form-group">
+        <label for="projectCode">Project Code</label>
+        <input id="projectCode" type="text" [(ngModel)]="newContract.project_code" name="project_code"
+          class="form-control">
+      </div>
+
+      <!-- Dates -->
+      <div class="form-group">
+        <label for="startDate">Start Date</label>
+        <input id="startDate" type="date" [(ngModel)]="newContract.start_date" name="start_date" required
+          #startDate="ngModel" class="form-control" (change)="calculateEndDate()">
+        <small class="text-danger" *ngIf="startDate.invalid && startDate.touched">Start Date is required</small>
+      </div>
+      <div class="form-group">
+        <label for="endDate">End Date</label>
+        <input id="endDate" type="date" [(ngModel)]="newContract.end_date" name="end_date" class="form-control"
+          readonly>
+      </div>
+
+      <!-- Coordinates -->
+      <div class="form-group">
+        <label for="latitude">Latitude</label>
+        <input id="latitude" type="number" step="0.0000001" [(ngModel)]="newContract.latitude" name="latitude"
+          class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="longitude">Longitude</label>
+        <input id="longitude" type="number" step="0.0000001" [(ngModel)]="newContract.longitude" name="longitude"
+          class="form-control">
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">{{ editingContract ? 'Update' : 'Save' }}</button>
+        <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+      </div>
+
+    </form>
+  </div>
+</div>

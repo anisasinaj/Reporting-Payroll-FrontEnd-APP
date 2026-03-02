@@ -1,0 +1,789 @@
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="users-container" *ngIf="role !== 'employee' && role !== 'admemployee'">
+  <!-- Header me Add User -->
+
+
+  <div class="users-header" style="display: flex; align-items: center; gap: 10px;">
+    <h2 style="margin-right: auto;">All Employees</h2>
+
+    <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' " class="btn btn-primary"
+      (click)="openAddUserModal()">
+      <i class="fas fa-user-plus"></i> Add Employee
+    </button>
+    <!-- <button *ngIf=" role === 'coo' || role === 'cfo'" class="btn btn-primary" (click)="openAddModalCOO_CFO()">
+      <i class="fas fa-user-plus"></i> Add Employee
+    </button> -->
+
+    <button class="btn btn-primary" (click)="exportUsersExcel()">
+      <i class="fas fa-file-excel"></i> Export Excel
+    </button>
+
+    <button class="btn btn-primary" (click)="exportUsersPDF()">
+      <i class="fas fa-file-pdf"></i> Export PDF
+    </button>
+  </div>
+
+
+  <!-- Loading / Error -->
+  <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+  <div class="table-controls">
+    <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="updatePagination()" />
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <!-- Tabela e përdoruesve -->
+    <table *ngIf="users.length > 0" class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Registered At</th>
+          <th>Role</th>
+          <th>Project</th>
+          <th>Manager</th>
+          <th>Company</th>
+          <th>Subsidiary</th>
+          <th>Department</th>
+          <th>Salary Type</th>
+          <th>Salary</th>
+          <th>Transfert Salary Type</th>
+          <th>Transfert Salary</th>
+          <!-- <th>Created At</th> -->
+          <!-- <th>Terminated At</th> -->
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of paginatedUsers" [ngClass]="{ 'terminated-row': user.terminated == 1 }">
+          <td>{{ user?.iduser || '—' }}</td>
+          <td>{{ user?.name || '—' }}</td>
+          <td>{{ user?.email || '—' }}</td>
+          <td>{{ user?.tax_registration || '—' }}</td>
+          <td>
+            {{
+            user.role === 'Employee'
+            ? 'Employee Project Based'
+            : user.role === 'AdmEmployee'
+            ? 'Employee Permanent'
+            : (user.role || '-')
+            }}
+          </td>
+          <td>{{ user?.project_name || '—' }}</td>
+          <td>{{ user?.manager_name || '—' }}</td>
+          <td>{{ user?.company_name || '—' }}</td>
+          <td>{{ user?.subs_name || '—' }}</td>
+          <td>{{ user?.department_name || '—' }}</td>
+          <td>{{ user?.salary_type || '—' }}</td>
+          <td>
+            {{ user?.salary != null ? (user.salary | number:'1.0-0') + ' ' + user?.currency : '—' }}
+          </td>
+  
+          <td>{{ user?.transfert_salary_type || '—' }}</td>
+          <td>
+            {{ user?.transfert_salary != null ? (user.transfert_salary | number:'1.0-0') + ' ' +
+            user?.transfert_currency : '—' }}
+          </td>
+
+
+          <!-- <td>{{ user?.created_at ? (user.created_at | date:'medium') : '—' }}</td> -->
+          <!-- <td>{{ user?.terminated_at ? (user.terminated_at | date:'medium') : '—' }}</td> -->
+
+
+          <td class="actions">
+            <button
+              *ngIf="role === 'administrator' || role === 'hr' || role === 'manager'  || role === 'admmanager'|| role === 'hrmanagement' || role === 'coo' || this.role === 'cfo' || this.role === 'generalmanager'|| this.role === 'countrymanager'"
+              class="btn btn-info" (click)="viewUserDetails(user.user_id)">
+              <i class="fas fa-eye"></i> View
+            </button>
+            <!-- Nese user nuk eshte terminated → shfaq te gjithe butonat -->
+            <ng-container *ngIf="user.terminated != 1; else terminatedBlock">
+              <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'"
+                class="btn btn-update" (click)="openUpdateUserModal(user)">
+                <i class="fas fa-edit"></i> Update
+              </button>
+              <!-- <button *ngIf=" role === 'coo' || role === 'cfo'"
+                class="btn btn-update" (click)="openUpdateUserModalCOO_CFO(user)">
+                <i class="fas fa-edit"></i> Update
+              </button> -->
+
+              <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'"
+                class="btn btn-terminate" (click)="terminateUser(user.user_id)">
+                <i class="fas fa-lock"></i> Terminate
+              </button>
+
+              <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'"
+                class="btn btn-delete" (click)="deleteUser(user.user_id)">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+              <!-- Update -->
+              <!-- <button *ngIf="(role === 'administrator' || role === 'hr' || role === 'hrmanagement')"
+                class="btn btn-update" (click)="openUpdateUserModal(user)">
+                <i class="fas fa-edit"></i> Update
+              </button>
+              <button *ngIf="(role === 'coo' || role === 'cfo') && user.department_id === currentUserDepartmentId"
+                class="btn btn-update" (click)="openUpdateUserModalCOO_CFO(user)">
+                <i class="fas fa-edit"></i> Update
+              </button>
+
+              <button
+                *ngIf="(role === 'administrator' || role === 'hr' || role === 'hrmanagement') || ((role === 'coo') && user.department_id === currentUserDepartmentId)"
+                class="btn btn-terminate" (click)="terminateUser(user.user_id)">
+                <i class="fas fa-ban"></i> Terminate
+              </button>
+
+              <button
+                *ngIf="(role === 'administrator' || role === 'hr' || role === 'hrmanagement') || ((role === 'coo') && user.department_id === currentUserDepartmentId)"
+                class="btn btn-delete" (click)="deleteUser(user.user_id)">
+                <i class="fas fa-trash"></i> Delete
+              </button>-->
+
+            </ng-container>
+
+            <!-- Nese user eshte terminated → shfaq vetem View + Terminated -->
+            <ng-template #terminatedBlock>
+              <span class="terminated-text">Terminated</span>
+              <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo'"
+                class="btn btn-primary" (click)="openRestoreModal(user)">
+                <i class="fas fa-lock-open"></i> Restore
+              </button>
+              <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo'"
+                class="btn btn-delete" (click)="deleteUser(user.user_id)">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+
+              <!-- <button *ngIf="(role === 'administrator' || role === 'hr' || role === 'hrmanagement') || 
+               ((role === 'coo' || role === 'cfo') && user.department_id === currentUserDepartmentId)"
+                class="btn btn-delete" (click)="deleteUser(user.user_id)">
+                <i class="fas fa-trash"></i> Delete
+              </button> -->
+              <!-- <button class="btn btn-info" (click)="viewUserDetails(user.user_id)">
+                <i class="fas fa-eye"></i> View
+              </button> -->
+
+
+            </ng-template>
+
+          </td>
+
+
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-controls">
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+  <div *ngIf="users.length > 0" class="total-entry">
+    Total Employees: {{ users.length }}
+  </div>
+  <div *ngIf="users.length === 0 && !loading">No employees found</div>
+
+
+  <div *ngIf="showModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>{{ editingUser ? 'Update Employee' : 'Add Employee' }}</h3>
+
+      <form #userForm="ngForm" (ngSubmit)="saveUser()" novalidate>
+
+        <!-- Identification No -->
+        <div class="form-group">
+          <label for="iduser">Identification No.</label>
+          <input id="iduser" type="text" [(ngModel)]="newUser.iduser" name="iduser" required #iduser="ngModel" />
+          <small class="text-danger" *ngIf="iduser.invalid && iduser.touched">
+            Identification No. is required
+          </small>
+        </div>
+
+        <!-- Name -->
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input id="name" type="text" [(ngModel)]="newUser.name" name="name" required #name="ngModel" />
+          <small class="text-danger" *ngIf="name.invalid && name.touched">
+            Name is required
+          </small>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" [(ngModel)]="newUser.email" name="email" required email #email="ngModel" />
+          <small class="text-danger" *ngIf="email.invalid && email.touched">
+            <span *ngIf="email.errors?.['required']">Email is required</span>
+            <span *ngIf="email.errors?.['email']">Enter a valid email</span>
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="taxRegistration">Registration At</label>
+
+          <select id="taxRegistration" [(ngModel)]="newUser.tax_registration" name="tax_registration" required>
+            <option [ngValue]="null" disabled selected>Select Company or Subsidiary</option>
+
+            <optgroup label="Companies">
+              <option [value]="'Vega Group'">Vega Group</option>
+              <option *ngFor="let c of companies" [value]="c.name">
+                {{ c.name }}
+              </option>
+            </optgroup>
+
+            <optgroup label="Subsidiaries">
+              <option *ngFor="let s of subsidiaries" [value]="s.subs_name">
+                {{ s.subs_name }}
+              </option>
+            </optgroup>
+          </select>
+
+          <small class="text-danger" *ngIf="userForm.submitted && !newUser.tax_registration">
+            Registration is required
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="started_date">Started Date</label>
+          <input id="started_date" type="date" [(ngModel)]="newUser.started_date" name="started_date" required
+            #started_date="ngModel" class="form-control" [max]="today" />
+          <small class="text-danger" *ngIf="started_date.invalid && started_date.touched">
+            Started Date is required and cannot be in the future
+          </small>
+        </div>
+
+        <!-- Salary Type -->
+        <div class="form-group">
+          <label for="salaryType">Salary Type</label>
+          <select id="salaryType" [(ngModel)]="newUser.salary_type" name="salary_type" required>
+            <option [ngValue]="null" disabled>Select Salary Type</option>
+            <option value="Fixed Monthly Salary">Fixed Monthly Salary</option>
+            <option value="Fixed Daily Wage">Fixed Daily Wage</option>
+          </select>
+          <small class="text-danger" *ngIf="userForm.submitted && !newUser.salary_type">
+            Salary Type is required
+          </small>
+        </div>
+
+        <!-- Salary -->
+        <div class="form-group">
+          <label for="salary">Salary</label>
+          <input id="salary" type="number" [(ngModel)]="newUser.salary" name="salary" required step="0.01" />
+          <small class="text-danger" *ngIf="userForm.submitted && !newUser.salary">
+            Salary is required
+          </small>
+        </div>
+        <!-- Currency -->
+        <div class="form-group">
+          <label for="currency">Currency</label>
+          <select id="currency" [(ngModel)]="newUser.currency" name="currency" required>
+            <option [ngValue]="null" disabled>Select Currency</option>
+            <option value="ALL">ALL</option>
+            <option value="EUR">EUR</option>
+          </select>
+          <small class="text-danger" *ngIf="userForm.submitted && !newUser.currency">
+            Currency is required
+          </small>
+        </div>
+
+         <div class="form-group">
+          <label for="transfert_salary_type">Transfert Salary Type</label>
+          <select id="transfert_salary_type" [(ngModel)]="newUser.transfert_salary_type" name="transfert_salary_type" required>
+            <option [ngValue]="null" disabled>Select Transfert Salary Type</option>
+            <option value="Fixed Monthly Salary">Fixed Monthly Salary</option>
+            <option value="Fixed Daily Wage">Fixed Daily Wage</option>
+          </select>
+          <small class="text-danger" *ngIf="userForm.submitted && !newUser.transfert_salary_type">
+            Salary Type is required
+          </small>
+        </div>
+
+        <!-- Transfer Salary -->
+        <div class="form-group">
+          <label for="transfert_salary">Transfer Salary</label>
+          <input id="transfert_salary" type="number" [(ngModel)]="newUser.transfert_salary" name="transfert_salary"
+            step="0.01" />
+        </div>
+
+        <!-- Currency -->
+        <div class="form-group">
+          <label for="transfert_currency">Transfert Currency</label>
+          <select id="transfert_currency" [(ngModel)]="newUser.transfert_currency" name="transfert_currency" required>
+            <option [ngValue]="null" disabled>Select Transfert Currency</option>
+            <option value="ALL">ALL</option>
+            <option value="EUR">EUR</option>
+          </select>
+          <small class="text-danger" *ngIf="userForm.submitted && !newUser.transfert_currency">
+            Currency is required
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="benefits">Benefits</label>
+          <input id="benefits" type="number" [(ngModel)]="newUser.benefits" name="benefits" step="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="leave_balance">Leave Days Left</label>
+          <input id="leave_balance" type="number" [(ngModel)]="newUser.leave_balance" name="leave_balance" step="0" />
+        </div>
+
+
+        <div class="form-group">
+          <label for="createFor">Create For</label>
+          <div class="custom-select-wrapper">
+            <select id="createFor" [(ngModel)]="newUser.createFor" name="createFor" required #createFor="ngModel"
+              (change)="onCreateForChange()">
+              <option [ngValue]="null" disabled>None</option>
+              <option value="company">Company / Subsidiary</option>
+              <option value="department">Department</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Company / Subsidiary (vetëm kur Create For = company) -->
+        <div class="form-group" *ngIf="newUser.createFor === 'company'">
+          <label for="selectedOrg">Company / Subsidiary</label>
+
+          <select id="selectedOrg" [(ngModel)]="selectedOrg" name="selectedOrg" required #selectedOrgCtrl="ngModel"
+            (change)="onOrgChange()" [compareWith]="compareOrg">
+            <option [ngValue]="null">Select Company or Subsidiary</option>
+
+            <optgroup label="Companies">
+              <option *ngFor="let c of companies" [ngValue]="{ type: 'company', company_id: c.company_id }">
+                {{ c.name }}
+              </option>
+            </optgroup>
+
+            <optgroup label="Subsidiaries">
+              <option *ngFor="let s of subsidiaries"
+                [ngValue]="{ type: 'subs', subs_id: s.subs_id, company_id: s.company_id }">
+                {{ s.subs_name }}
+              </option>
+            </optgroup>
+          </select>
+
+          <small class="text-danger" *ngIf="selectedOrgCtrl.invalid && selectedOrgCtrl.touched">
+            Please select company or subsidiary
+          </small>
+        </div>
+
+
+        <!-- Select Department -->
+        <div class="form-group" *ngIf="newUser.createFor === 'department'">
+          <label for="department">Department</label>
+          <div class="custom-select-wrapper">
+            <select id="department" [(ngModel)]="newUser.department_id" name="department_id" required
+              (change)="onDepartmentChanged(newUser.department_id)">
+              <option value="">Select Department</option>
+              <option *ngFor="let d of departments" [value]="d.department_id">
+                {{ d.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <!-- Role -->
+        <div *ngIf="newUser.createFor" class="form-group">
+          <label for="role">Role</label>
+          <div class="custom-select-wrapper">
+            <select id="role" [(ngModel)]="newUser.role" name="role" required #role="ngModel" (change)="onRoleChange()">
+
+              <ng-container *ngIf="!newUser.createFor">
+                <option value="" disabled>Select Role</option>
+
+              </ng-container>
+
+              <ng-container *ngIf="newUser.createFor === 'company' && selectedOrg?.type === 'company'">
+                <option value="">Select Role</option>
+                <option value="HR">HR</option>
+                <option value="HRManagement">HR Management</option>
+                <option value="Manager">Manager</option>0
+                <option value="AdmManager">Manager Permanent</option>
+                <option value="Employee">Employee Project based</option>
+                <option value="AdmEmployee">Employee Permanent</option>
+                <option value="GeneralManager">General Manager</option>
+              </ng-container>
+              <!-- Subsidiary → vetëm Country Manager, Manager, Employee, AdmEmployee -->
+              <ng-container *ngIf="newUser.createFor === 'company' && selectedOrg?.type === 'subs'">
+                <option value="">Select Role</option>
+                <option value="CountryManager">Country Manager</option>
+                <option value="Manager">Manager</option>
+                <option value="AdmManager">Manager Permanent</option>
+                <option value="Employee">Employee Project based</option>
+                <option value="AdmEmployee">Employee Permanent</option>
+              </ng-container>
+
+              <ng-container *ngIf="newUser.createFor === 'department'">
+                <option value="">Select Role</option>
+                <option value="AdmEmployee">Employee Permanent</option>
+                <option value="AdmManager">Manager Permanent</option>
+                <!-- <option value="HR">HR</option> -->
+                <option *ngIf="newUser.department_id == 2" value="HR">
+                  HR
+                </option>
+              </ng-container>
+
+            </select>
+          </div>
+
+          <small class="text-danger" *ngIf="role.invalid && role.touched">
+            Role is required
+          </small>
+        </div>
+
+        <div class="form-group" *ngIf="newUser.role === 'Employee'">
+          <label for="project">Project</label>
+          <div class="custom-select-wrapper">
+            <select id="project" [(ngModel)]="newUser.project_id" name="project_id" required #project="ngModel"
+              (change)="onProjectChange()">
+              <option [ngValue]="null">Select Project</option>
+              <option *ngFor="let p of filteredProjects" [ngValue]="p.project_id">
+                {{ p.name }}
+              </option>
+            </select>
+          </div>
+
+          <small class="text-danger" *ngIf="project.invalid && project.touched">
+            Project is required for employees
+          </small>
+
+          <p *ngIf="editingUser && newUser.project_name" class="text-sm text-gray-500 mt-1">
+            Current project: <strong>{{ newUser.project_name }}</strong>
+          </p>
+        </div>
+
+        <div class="form-group" *ngIf="newUser.role === 'Employee'">
+          <label for="diet">Diet</label>
+          <input id="diet" type="number" [(ngModel)]="newUser.diet" name="diet" readonly class="readonly-input" />
+        </div>
+
+        <!-- Reports To -->
+        <div class="form-group" *ngIf="
+  newUser.role === 'Manager' ||
+  newUser.role === 'AdmManager' ||
+  newUser.role === 'AdmEmployee' ||
+  newUser.role === 'HRManagement' ||
+  newUser.role === 'CountryManager'
+">
+          <label for="reportsTo">Reports To</label>
+
+          <div class="custom-select-wrapper">
+            <!-- <select id="reportsTo" [(ngModel)]="selectedSeniorManagerId" (ngModelChange)="onReportsToChange($event)"
+              name="reports_to" required #reportsTo="ngModel"> -->
+            <select id="reportsTo" [(ngModel)]="selectedSeniorManagerId" (ngModelChange)="onReportsToChange($event)"
+              name="reports_to" required #reportsTo="ngModel">
+
+              <option value="">Select Senior Manager</option>
+
+              <option *ngFor="let sm of seniorManagers" [ngValue]="sm.user_id">
+                {{ sm.name }} ({{ sm.role }} – {{ sm.org_name }})
+              </option>
+
+            </select>
+          </div>
+
+          <small class="text-danger" *ngIf="reportsTo.invalid && reportsTo.touched">
+            Reports To is required
+          </small>
+        </div>
+
+
+
+        <!-- <div class="form-group"
+          *ngIf="selectedOrg?.type === 'company' && ( newUser.role === 'HRManagement')">
+          <label for="gm">General Manager</label>
+          <div class="custom-select-wrapper">
+            <select id="gm" [(ngModel)]="newUser.general_manager_id" name="general_manager_id" required #gm="ngModel">
+              <option value="">Select General Manager</option>
+              <option *ngFor="let g of generalManagers" [value]="g.user_id">
+                {{ g.name }}
+              </option>
+            </select>
+          </div>
+          <small class="text-danger" *ngIf="gm.invalid && gm.touched">
+            General Manager is required for Manager
+          </small>
+        </div> -->
+
+        <!-- <div class="form-group" *ngIf="selectedOrg?.type === 'subs' && (newUser.role === 'CountryManager')">
+          <label for="gm">General Manager</label>
+          <div class="custom-select-wrapper">
+            <select id="gm" [(ngModel)]="newUser.general_manager_id" name="general_manager_id" required #gm="ngModel">
+              <option value="">Select General Manager</option>
+              <option *ngFor="let g of generalManagers" [value]="g.user_id">
+                {{ g.name }}
+              </option>
+            </select>
+          </div>
+          <small class="text-danger" *ngIf="gm.invalid && gm.touched">
+            General Manager is required for Country Manager
+          </small>
+        </div> -->
+
+        <!-- Country Manager (për subsidiary) -->
+        <!-- <div class="form-group"
+          *ngIf="selectedOrg?.type === 'subs' && (newUser.role === 'Manager'  || newUser.role === 'AdmEmployee')">
+          <label for="cm">Country Manager</label>
+          <div class="custom-select-wrapper">
+            <select id="cm" [(ngModel)]="newUser.country_manager_id" name="country_manager_id" required #cm="ngModel">
+              <option value="">Select Country Manager</option>
+              <option *ngFor="let cm of countryManagers" [ngValue]="cm.user_id">
+                {{ cm.name }}
+              </option>
+            </select>
+          </div>
+          <small class="text-danger" *ngIf="cm.invalid && cm.touched">
+            Country Manager is required
+          </small>
+        </div> -->
+
+
+        <!-- Password vetëm kur shtohet user -->
+        <div *ngIf="!editingUser" class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" [(ngModel)]="newUser.password" name="password" required
+            #password="ngModel" />
+          <small class="text-danger" *ngIf="password.invalid && password.touched">
+            Password is required
+          </small>
+        </div>
+        <!-- New Password -->
+        <div class="form-group" *ngIf="editingUser">
+          <label for="newPassword">New Password</label>
+          <input type="password" id="newPassword" [(ngModel)]="newUser.newPassword" name="newPassword"
+            class="form-control" />
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group" *ngIf="editingUser">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" [(ngModel)]="newUser.confirmPassword" name="confirmPassword"
+            class="form-control" />
+          <small *ngIf="newUser.newPassword !== newUser.confirmPassword" class="text-danger">
+            Passwords do not match.
+          </small>
+        </div>
+
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-save">
+            {{ editingUser ? 'Update' : 'Add' }}
+          </button>
+          <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+
+</div>
+
+
+<!-- Seksioni për punonjësin -->
+<!-- <div *ngIf="role === 'employee' || role === 'admemployee'" class="employee-profile">
+  <h2 class="profile-title">My Profile</h2>
+
+  <div class="profile-card">
+    <div class="profile-info">
+      <div class="profile-row">
+        <span class="label">ID:</span>
+        <span class="value">{{ currentUser?.iduser || '—' }}</span>
+      </div>
+
+      <div class="profile-row">
+        <span class="label">Name:</span>
+        <span class="value">{{ currentUser?.name || '—' }}</span>
+      </div>
+
+      <div class="profile-row">
+        <span class="label">Email:</span>
+        <span class="value">{{ currentUser?.email || '—' }}</span>
+      </div>
+
+    </div>
+  </div>
+</div> -->
+<div *ngIf="role === 'employee' || role === 'admemployee'" class="employee-profile">
+  <h2 class="profile-title">My Profile</h2>
+
+  <div class="profile-card">
+    <div class="profile-info">
+      <!-- Basic Info -->
+      <div class="profile-row">
+        <span class="label">ID:</span>
+        <span class="value">{{ currentUser?.iduser || '—' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="label">Name:</span>
+        <span class="value">{{ currentUser?.name || '—' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="label">Email:</span>
+        <span class="value">{{ currentUser?.email || '—' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="label">Roli:</span>
+        <span class="value">{{ displayRole }}</span>
+      </div>
+
+      <!-- Additional Info -->
+      <div class="profile-additional">
+        <div class="info-item">
+          <span class="label">
+            {{
+            currentUser?.salary_type === 'Fixed Monthly Salary'
+            ? 'Paga Mujore'
+            : 'Paga Ditore'
+            }}
+          </span>
+          <span class="info-value">{{ currentUser?.salary | number:'1.0-2' }} {{ currentUser?.currency || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Tipi i pages:</span>
+          <span class="info-value">{{ currentUser?.salary_type || '—' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Dieta per projektin:</span>
+          <span class="info-value">{{ currentUser?.diet || '—' }} {{ currentUser?.currency || '—' }}</span>
+        </div>
+        <div class="info-item" *ngIf="currentUser.company_name">
+          <span class="info-label">Company:</span>
+          <span class="info-value">{{ currentUser.company_name }}</span>
+        </div>
+        <div class="info-item" *ngIf="currentUser.subs_name">
+          <span class="info-label">Subsidiary:</span>
+          <span class="info-value">{{ currentUser.subs_name }}</span>
+        </div>
+        <div class="info-item" *ngIf="currentUser.department_name">
+          <span class="info-label">Department:</span>
+          <span class="info-value">{{ currentUser.department_name }}</span>
+        </div>
+        <div class="info-item" *ngIf="currentUser.project_name">
+          <span class="info-label">Projekt:</span>
+          <span class="info-value">{{ currentUser.project_name }}</span>
+        </div>
+        <div class="info-item" *ngIf="currentUser.manager_name">
+          <span class="info-label">Raporton te:</span>
+          <span class="info-value">{{ currentUser.manager_name }}</span>
+        </div>
+        <!-- <div class="info-item">
+          <span class="info-label">Dite Leje:</span>
+          <span class="info-value">{{ currentUser?.leaveDays || '—' }}</span>
+        </div> -->
+        <div class="info-item">
+          <span class="info-label">Mungesa me arsye:</span>
+          <span class="info-value">{{ currentUser?.mungese_me_arsye }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Mungesa pa arsye:</span>
+          <span class="info-value">{{ currentUser?.mungese_pa_arsye }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Dite me raport mjekesor:</span>
+          <span class="info-value">{{ currentUser?.dite_me_raport_mjekesor }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal për CFO / COO -->
+<div *ngIf="showModalCOO_CFO" class="modal-backdrop">
+  <div class="modal">
+    <h3>{{ editingUser ? 'Update User' : 'Add User' }}</h3>
+
+    <form #userForm="ngForm" (ngSubmit)="saveUserCOO_CFO()" novalidate>
+
+      <!-- Identification No -->
+      <div class="form-group">
+        <label for="iduser">Identification No.</label>
+        <input id="iduser" type="text" [(ngModel)]="newUser.iduser" name="iduser" required #iduser="ngModel" />
+        <small class="text-danger" *ngIf="iduser.invalid && iduser.touched">
+          Identification No. is required
+        </small>
+      </div>
+
+      <!-- Name -->
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input id="name" type="text" [(ngModel)]="newUser.name" name="name" required #name="ngModel" />
+        <small class="text-danger" *ngIf="name.invalid && name.touched">
+          Name is required
+        </small>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" [(ngModel)]="newUser.email" name="email" required email #email="ngModel" />
+        <small class="text-danger" *ngIf="email.invalid && email.touched">
+          <span *ngIf="email.errors?.['required']">Email is required</span>
+          <span *ngIf="email.errors?.['email']">Enter a valid email</span>
+        </small>
+      </div>
+
+      <!-- Role dropdown vetëm për COO -->
+      <div *ngIf="role === 'coo'" class="form-group">
+        <label for="role">Role</label>
+        <div class="custom-select-wrapper">
+          <select id="role" [(ngModel)]="newUser.role" name="role" required #role="ngModel">
+            <option value="" disabled>Select Role</option>
+            <option value="AdmEmployee">Employee (Administrate)</option>
+            <option value="HR">HR</option>
+          </select>
+        </div>
+        <small class="text-danger" *ngIf="role.invalid && role.touched">
+          Role is required
+        </small>
+      </div>
+
+      <!-- Password vetëm kur shtohet user -->
+      <div *ngIf="!editingUser" class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" [(ngModel)]="newUser.password" name="password" required
+          #password="ngModel" />
+        <small class="text-danger" *ngIf="password.invalid && password.touched">
+          Password is required
+        </small>
+      </div>
+
+      <!-- New Password (edit) -->
+      <div class="form-group" *ngIf="editingUser">
+        <label for="newPassword">New Password</label>
+        <input type="password" id="newPassword" [(ngModel)]="newUser.newPassword" name="newPassword"
+          class="form-control" />
+      </div>
+
+      <!-- Confirm Password (edit) -->
+      <div class="form-group" *ngIf="editingUser">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" [(ngModel)]="newUser.confirmPassword" name="confirmPassword"
+          class="form-control" />
+        <small *ngIf="newUser.newPassword !== newUser.confirmPassword" class="text-danger">
+          Passwords do not match.
+        </small>
+      </div>
+
+
+
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary btn-save">
+          {{ editingUser ? 'Update' : 'Add' }}
+        </button>
+        <button type="button" class="btn btn-cancel" (click)="closeModalCOO_CFO()">Cancel</button>
+      </div>
+
+    </form>
+  </div>
+</div>

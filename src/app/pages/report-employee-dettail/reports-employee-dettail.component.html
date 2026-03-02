@@ -1,0 +1,330 @@
+<div class="nav-buttons">
+    <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+    <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+<div class="users-container">
+    <div class="users-header" style="display: flex; align-items: center; gap: 10px;">
+        <h2 style="flex-grow: 1;">Reports</h2>
+
+        <button class="btn btn-primary" (click)="exportReportsExcel()">
+            <i class="fas fa-file-excel"></i> Export Excel
+        </button>
+
+        <button class="btn btn-primary" (click)="exportReportsPDF()">
+            <i class="fas fa-file-pdf"></i> Export PDF
+        </button>
+    </div>
+
+    <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+
+    <div class="table-controls">
+        <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="updatePagination()" />
+        <div class="pagination" *ngIf="totalPages > 1">
+            <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+            <span>Page {{currentPage}} of {{totalPages}}</span>
+            <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+        </div>
+    </div>
+
+    <table *ngIf="reports.length > 0" class="table">
+        <thead>
+            <tr>
+                <th>Report Date</th>
+                <th>Daily Salary (EUR)</th>
+                <th>Exchange Rate</th>
+                <th>Daily Salary (ALL)</th>
+                <th>Project</th>
+                <th>Employee</th>
+                <th>Manager</th>
+                <th>Description</th>
+                <th>Attendance Status</th>
+                <th>Work Process</th>
+                <th>Volume</th>
+                <th>Working Hours</th>
+                <!-- <th>Created At</th> -->
+                <th>Status</th>
+                <th
+                    *ngIf="role === 'manager' || role === 'admmanager'|| role === 'hrmanagement' || role === 'hr'|| role === 'administrator'">
+                    Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let report of paginatedReports">
+                <td>{{ report.report_date ?? '—' }}</td>
+                <td>{{ report?.daily_net_salary_eur || '—' }}</td>
+                <td>{{ report?.exchange_rate || '—' }}</td>
+                <td>{{ report?.daily_net_salary | number:'1.0-0' }}</td>
+                <td>{{ report.project?.name || '—' }}</td>
+                <td>{{ report.employee?.name || '—' }}</td>
+                <td>{{ report.manager?.name || '—' }}</td>
+                <td style="
+                        max-width: 200px;
+                        white-space: normal;
+                        word-wrap: break-word;
+                        overflow-wrap: break-word;
+                        font-size: 13px;
+                    ">
+                    {{ report.description || '—' }}
+                </td>
+                <td>{{ report.status || '—' }}</td>
+                <td>{{ report.work_process || '—' }}</td>
+
+                <td>{{ report.volume ?? '—' }}</td>
+                <td>{{ report.working_hours ?? '—' }}</td>
+                <!-- <td>{{ report?.created_at ? (report.created_at | date:'mediumDate') : '—' }}</td> -->
+                <td>{{ report.is_closed ? 'Closed for changes' : 'Open to change' }}</td>
+                <!-- <td>
+            
+                    <button class="btn btn-update" (click)="editReport(report.report_id)"
+                        [disabled]="report.is_closed || role !== 'manager' && role !== 'hrmanagement'"
+                        [ngClass]="{ 'disabled-btn': report.is_closed || role !== 'manager'  && role !== 'hrmanagement'}"
+                        [title]="
+                                report.is_closed
+                                ? 'You can no longer edit the report'
+                                : (role !== 'manager' ? 'Only the manager can Edit this Report' : '')
+                            ">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+
+                    <button class="btn btn-delete" (click)="deleteReport(report.report_id)"
+                        [disabled]="role !== 'manager' && role !== 'hrmanagement'"
+                        [ngClass]="{ 'disabled-btn': role !== 'manager' }"
+                        [title]="role !== 'manager' && role !== 'hrmanagement' ? 'Only the manager can delete this Report' : ''">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+
+                </td> -->
+                <td
+                    *ngIf="role === 'manager' || role === 'admmanager'|| role === 'hrmanagement' || role === 'hr'|| role === 'administrator'">
+                    <!-- Nëse report nuk është closed dhe roli është manager ose hrmanagement, shfaq butonat -->
+                    <ng-container>
+                        <button
+                            *ngIf="!report.is_closed && (role === 'manager' || role === 'admmanager'|| role === 'hrmanagement'); else noAction"
+                            class="btn btn-update " (click)="editReport(report.report_id)">
+                            <i class="fas fa-edit"></i> Update
+                        </button>
+                        <button *ngIf="(role === 'hr' || role === 'administrator')" class="btn btn-update "
+                            (click)="editReport(report.report_id)">
+                            <i class="fas fa-edit"></i> Update
+                        </button>
+
+                        <button
+                            *ngIf="!report.is_closed && (role === 'manager' || role === 'admmanager'|| role === 'hrmanagement')"
+                            class="btn btn-delete " (click)="deleteReport(report.report_id)">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </ng-container>
+
+                    <!-- Në rast tjetër, shfaq mesazhin -->
+                    <ng-template #noAction>
+                        <span
+                            *ngIf="report.is_closed && (role === 'manager' || role === 'admmanager'|| role === 'hrmanagement')">No
+                            action ! Report Closed</span>
+                        <!-- <span *ngIf="!report.is_closed && (role !== 'manager' && role !== 'hrmanagement')"></span> -->
+                    </ng-template>
+                </td>
+
+            </tr>
+        </tbody>
+    </table>
+    <div class="table-controls">
+
+        <div class="pagination" *ngIf="totalPages > 1">
+            <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+            <span>Page {{currentPage}} of {{totalPages}}</span>
+            <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+        </div>
+    </div>
+    <div *ngIf="reports.length > 0" class="total-entry">
+        Total Reports: {{ reports.length }}
+    </div>
+    <!-- <div *ngIf="reports.length === 0 && !loading">No reports found</div> -->
+
+</div>
+
+<div *ngIf="showEditModal" class="modal-backdrop">
+    <div class="modal">
+        <h3>Edit Report</h3>
+
+        <!-- Attendance Status -->
+        <div class="form-group">
+            <label for="edit_status">Attendance Status</label>
+            <select id="edit_status" [(ngModel)]="editingReport.status" name="edit_status"
+                (change)="onEditStatusChange()" required>
+                <option value="Prezent">Prezent</option>
+                <option value="Prezent Pa Diet">Prezent Pa Diet</option>
+                <option value="Prezent Pa Fjetje">Prezent Pa Fjetje</option>
+                <option value="Leje">Leje</option>
+                <option value="Leje Sociale">Leje Sociale</option>
+                <option value="Feste Zyrtare">Feste Zyrtare</option>
+                <option value="Raport">Raport Mjeksor</option>
+                <option value="Raport Mjeksor Pa Pagese">Raport Mjeksor Pa Pagese</option>
+                <option value="Mungese pa arsye">Mungese pa arsye</option>
+                <option value="Mungese me arsye">Mungese me arsye</option>
+                <option value="Dite Pushimi">Dite Pushimi Pa Transferte</option>
+                <option value="Dite Pushimi Me Transferte">Dite Pushimi Me Transferte</option>
+            </select>
+        </div>
+
+        <!-- Volume -->
+        <div class="form-group">
+            <label for="volume">Volume</label>
+            <input type="number" id="volume" [(ngModel)]="editingReport.volume" name="volume" required
+                #volumeModel="ngModel" [ngClass]="{ 'is-invalid': volumeModel.invalid && volumeModel.touched }" />
+            <small class="text-danger" *ngIf="volumeModel.invalid && volumeModel.touched">
+                Volume is required
+            </small>
+        </div>
+
+        <!-- Working Hours -->
+        <div class="form-group">
+            <label for="working_hours">Working Hours</label>
+            <input type="number" id="working_hours" step="0.25" min="0" max="24"
+                [(ngModel)]="editingReport.working_hours" name="edit_working_hours" (input)="onEditWorkingHoursChange()"
+                [readonly]="editingReport.status !== 'Prezent'&& editingReport.status !== 'Prezent Pa Diet'
+                && editingReport.status !== 'Prezent Pa Fjetje'" required />
+        </div>
+        <div *ngIf="editingReport.errorMessage" class="text-danger mt-1">
+            {{ editingReport.errorMessage }}
+        </div>
+
+        <!-- Daily Net ALL -->
+        <div class="form-group">
+            <label for="daily_net_all">Daily Net (ALL)</label>
+            <input type="number" id="daily_net_all" [value]="editingReport.daily_net_salary" readonly />
+        </div>
+
+        <!-- Daily Net EUR -->
+        <div class="form-group" *ngIf="editingReport.salary_currency === 'EUR'">
+            <label for="daily_net_eur">Daily Net (EUR)</label>
+            <input type="number" id="daily_net_eur" [value]="editingReport.daily_net_salary_eur" readonly />
+        </div>
+
+        <!-- Exchange Rate -->
+        <div class="form-group" *ngIf="editingReport.salary_currency === 'EUR'">
+            <label for="exchange_rate">Exchange Rate</label>
+            <input type="number" id="exchange_rate" [value]="editingReport.exchange_rate" readonly />
+        </div>
+
+        <!-- Currency -->
+        <div class="form-group">
+            <label for="currency">Currency</label>
+            <input type="text" id="currency" [value]="editingReport.salary_currency" readonly />
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group">
+            <label for="description">Notes</label>
+            <textarea id="description" [(ngModel)]="editingReport.description" name="description"></textarea>
+        </div>
+
+        <!-- Work Process -->
+        <!-- <div class="form-group">
+            <label for="work_process">Work Process</label>
+            <textarea id="work_process" [(ngModel)]="editingReport.work_process" name="work_process" required
+                #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }"></textarea>
+            <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+                Work process is required
+            </small>
+        </div> -->
+
+        <!-- <div class="form-group">
+            <label for="work_process">Work Process</label>
+
+            <ng-container *ngIf="editingReport.project_id === null; else selectOrReadonly">
+                <textarea id="work_process" [(ngModel)]="editingReport.work_process" name="work_process" required
+                    #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }" class="form-control">
+    </textarea>
+                <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+                    Work process is required
+                </small>
+            </ng-container>
+
+            <ng-template #selectOrReadonly>
+                <ng-container *ngIf="isPrezentStatus(); else readonlyEditProcess">
+                    <select [(ngModel)]="editingReport.selectedProcess" (ngModelChange)="onEditProcessSelect()"
+                        name="edit_wp" required #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }"
+                        class="form-control">
+                        <option value="" disabled>Select Work Process</option>
+
+                        <ng-container *ngFor="let category of categoriesWithProcesses">
+                            <optgroup [label]="category.category_name" *ngIf="category.processes?.length > 0">
+                                <option *ngFor="let process of category.processes" [ngValue]="process">
+                                    {{ process.title }}
+                                </option>
+                            </optgroup>
+                        </ng-container>
+                    </select>
+
+                    <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+                        Work process is required
+                    </small>
+                </ng-container>
+
+                <ng-template #readonlyEditProcess>
+                    <input type="text" class="form-control" [(ngModel)]="editingReport.work_process"
+                        name="edit_wp_readonly" readonly />
+                </ng-template>
+            </ng-template>
+        </div> -->
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <ng-container *ngIf="isPrezentStatus(); else readonlyCategory">
+                <select [(ngModel)]="editingReport.selectedCategory" (ngModelChange)="onEditCategorySelect()"
+                    name="edit_category" class="form-control">
+                    <option value="">Select Category</option>
+                    <option *ngFor="let category of categoriesWithProcesses" [ngValue]="category">
+                        {{ category.category_name }} ({{ category.processes?.length || 0 }})
+                    </option>
+                </select>
+            </ng-container>
+
+            <ng-template #readonlyCategory>
+                <input type="text" class="form-control" [value]="editingReport.selectedCategory?.category_name"
+                    readonly />
+            </ng-template>
+        </div>
+
+        <!-- WORK PROCESS -->
+        <div class="form-group">
+            <label for="work_process">Work Process</label>
+
+            <ng-container *ngIf="isPrezentStatus(); else readonlyEditProcess">
+                <select [(ngModel)]="editingReport.selectedProcess" (ngModelChange)="onEditProcessSelect()"
+                    name="edit_wp" required #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }"
+                    class="form-control">
+                    <option value="">Select Work Process</option>
+                    <option *ngFor="let process of editingReport.availableProcesses" [ngValue]="process">
+                        {{ process.title }}
+                    </option>
+                </select>
+                <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+                    Work process is required
+                </small>
+            </ng-container>
+
+            <ng-template #readonlyEditProcess>
+                <input type="text" class="form-control" [(ngModel)]="editingReport.work_process" name="edit_wp_readonly"
+                    readonly />
+            </ng-template>
+        </div>
+
+        
+        <!-- Report Status -->
+        <div class="form-group" *ngIf="isAdminOrHr()">
+            <label for="is_closed">Report Status</label>
+            <select id="is_closed" [(ngModel)]="editingReport.is_closed" name="is_closed" required>
+                <option [ngValue]="true">Close Report</option>
+                <option [ngValue]="false">Open Report</option>
+            </select>
+        </div>
+
+        <!-- Actions -->
+        <div class="modal-actions">
+            <button class="btn btn-primary" (click)="saveEditedReport()">Save</button>
+            <button class="btn btn-cancel" (click)="showEditModal = false">Cancel</button>
+        </div>
+
+    </div>
+</div>

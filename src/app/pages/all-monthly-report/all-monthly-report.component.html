@@ -1,0 +1,131 @@
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="monthly-reports-container">
+
+  <!-- Header me titull dhe eksport -->
+  <div class="users-header"
+    style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+
+    <!-- MAJTAS -->
+    <h2>Monthly Reports for {{ currentMonth }}/{{ currentYear }}</h2>
+
+    <!-- DJATHTAS -->
+    <div style="display: flex; gap: 10px;">
+      <button class="btn btn-primary" (click)="exportAllMonthlyReportsZip()"
+        [disabled]="pageLoading || monthlyReports.length === 0">
+        <i class="fas fa-file-archive"></i>
+        Download ALL Monthly Reports (ZIP)
+      </button>
+
+      <button class="btn btn-primary" [disabled]="monthlyReports.length === 0" (click)="exportMonthlySalaryExcel()">
+        <i class="fas fa-file-excel"></i>
+        Export Monthly Salary Excel
+      </button>
+    </div>
+
+  </div>
+
+
+  <!-- Navigation Buttons poshtë titullit -->
+  <div *ngIf="role !== 'generalmanager' 
+        && role !== 'manager' 
+        && role !== 'admmanager'
+        && role !== 'hrmanagement'" class="date-navigation"
+    style="margin-top: 10px; display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
+    <button *ngIf="currentMonth && currentYear && hasPreviousMonthReport" class="btn btn-primary"
+      (click)="goToPreviousMonth()">
+      <i class="fas fa-arrow-left"></i> Previous Month
+    </button>
+
+    <button *ngIf="currentMonth && currentYear && hasNextMonthReport" class="btn btn-primary" (click)="goToNextMonth()">
+      Next Month <i class="fas fa-arrow-right"></i>
+    </button>
+
+
+  </div>
+
+
+  <!-- Error -->
+  <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+
+  <!-- Controls -->
+  <div class="table-controls">
+    <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="updatePagination()" />
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table *ngIf="monthlyReports.length > 0" class="table table-bordered">
+    <thead>
+      <tr>
+        <!-- <th>ID</th> -->
+        <th>Employee</th>
+        <!-- <th>Manager</th> -->
+        <!-- <th>Project</th> -->
+        <th>Month/Year</th>
+        <th>Total Volume</th>
+        <th>Total Monthly Salary with Benefits</th>
+        <th>Generated At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let report of paginatedReports">
+        <!-- <td>{{ report.monthly_report_id }}</td> -->
+        <td>{{ report.employee?.name || '-' }}</td>
+        <!-- <td>{{ report.manager?.name || '-' }}</td> -->
+        <!-- <td>{{ report.project?.name || '-' }}</td> -->
+        <td>{{ report.month }}/{{ report.year }}</td>
+        <td>{{ report.total_volume || '-' }}</td>
+        <td>{{ report.total_salary_with_benefits | number:'1.0-0' }}</td>
+        <td>{{ report?.created_at ? (report.created_at | date:'medium') : '—' }}</td>
+        <td class="actions">
+          <button class="btn btn-view" [routerLink]="['/dashboard/monthlyReport', report.monthly_report_id]"
+            [title]="'View Monthly Report'">
+            <i class="fas fa-eye"></i> View
+          </button>
+          <button class="btn btn-view" (click)="exportMonthlyReportExcel(report.monthly_report_id)">
+            <i class="fas fa-file-excel"></i> Excel
+          </button>
+          <button class="btn btn-view" (click)="exportMonthlyReportPDF(report.monthly_report_id)">
+            <i class="fas fa-file-pdf"></i> PDF
+          </button>
+          <button *ngIf="role === 'administrator' || role === 'hr' " class="btn btn-delete"
+            (click)="deleteMonthlyReport(report.monthly_report_id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="table-controls">
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+  <div *ngIf="monthlyReports.length > 0" class="total-entry">
+    Total Monthly Reports: {{ monthlyReports.length }}
+  </div>
+  <div *ngIf="monthlyReports.length === 0 && !loading">No monthly reports found</div>
+</div>
+
+<div class="download-overlay" *ngIf="pageLoading">
+  <div class="overlay-content">
+    <div class="spinner"></div>
+
+    <h4>Downloading…</h4>
+
+    <p *ngIf="zipProgressText">
+      {{ zipProgressText }}
+    </p>
+  </div>
+</div>

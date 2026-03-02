@@ -1,0 +1,50 @@
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div *ngIf="visible" class="modal-backdrop">
+  <div class="modal">
+    <h3>Update Project</h3>
+
+    <div class="form-group">
+      <label>Project Name</label>
+      <input type="text" [(ngModel)]="project.name" />
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea [(ngModel)]="project.description"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Start Date</label>
+      <input type="date" [(ngModel)]="project.start_date" />
+    </div>
+
+    <div class="form-group">
+      <label>End Date</label>
+      <input type="date" [(ngModel)]="project.end_date" />
+    </div>
+
+    <!-- ✅ Manager Select -->
+    <div class="form-group">
+      <label for="manager">Manager</label>
+      <div class="custom-select-wrapper">
+        <select id="manager" [(ngModel)]="project.manager_id" name="manager_id" required>
+          <option value="">Select Manager</option>
+          <option *ngFor="let m of managers" [value]="m.user_id">
+            {{ m.name }}
+          </option>
+        </select>
+      </div>
+      <p *ngIf="!project.manager_id" class="error-message">
+        Please select a manager.
+      </p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" (click)="saveChanges()">Save</button>
+      <button class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

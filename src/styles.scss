@@ -1,0 +1,4215 @@
+/* ==========================
+   Global Styles & Imports
+========================== */
+
+/* Body & html */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f5f5f5;
+}
+
+/* ==========================
+   Buttons Global
+========================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.6rem 1rem;
+  border-radius: 5px;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  color: #fff;
+
+  i {
+    font-size: 14px;
+  }
+}
+
+.btn-primary {
+  background-color: #00A3B9;
+
+  &:hover {
+    background-color: #008b99;
+  }
+}
+
+.btn-update {
+  background-color: #ffc107;
+
+  &:hover {
+    background-color: #e0a800;
+  }
+}
+
+.btn-info {
+  background-color: #42c46d;
+
+  &:hover {
+    background-color: #42c46d;
+  }
+}
+
+.btn-delete {
+  background-color: #dc3545;
+
+  &:hover {
+    background-color: #c82333;
+  }
+}
+
+.terminated-row {
+  background-color: #ffe6ea !important;
+  /* rozë shumë e lehtë */
+  opacity: 0.9;
+
+}
+
+.terminated-text {
+  color: #d12d4a;
+  font-weight: bold;
+  padding: 5px 10px;
+  background-color: #ffe6ea;
+  border-radius: 5px;
+  margin-left: 10px;
+}
+
+.btn-terminate {
+  background-color: #e08d10;
+
+  &:hover {
+    background-color: #e08d10;
+  }
+}
+
+.terminated {
+  color: #ad2323;
+  /* light red */
+}
+
+.btn-cancel {
+  background-color: #6c757d;
+
+  &:hover {
+    background-color: #5a6268;
+  }
+}
+
+.btn-logout {
+  background-color: #dc3545;
+
+  &:hover {
+    background-color: #c82333;
+  }
+}
+
+/* ==========================
+   Cards
+========================== */
+.card {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+}
+
+/* ==========================
+   Forms
+========================== */
+.form-group {
+  margin-bottom: 1rem;
+  text-align: left;
+
+  label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.6rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 0.95rem;
+
+    &:focus {
+      outline: none;
+      border-color: #00A3B9;
+    }
+  }
+}
+
+/* ==========================
+   Tables Global
+========================== */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+  }
+
+  th {
+    background-color: #f2f2f2;
+  }
+
+  td.actions {
+    // display: flex;
+    // gap: 10px;
+    justify-content: space-between !important //  button {
+    //   // padding: 4px 8px;
+    //   // border: none;
+    //   // border-radius: 4px;
+    //   // cursor: pointer;
+    // }
+  }
+}
+
+/* Status badge */
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: #fff;
+
+  &.active {
+    background-color: #28a745;
+  }
+
+  &.inactive {
+    background-color: #dc3545;
+  }
+}
+
+/* ==========================
+   Modal Global
+========================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+
+  .modal {
+    background-color: #fff;
+    padding: 50px;
+    border-radius: 8px;
+    width: 400px;
+    max-width: 90%;
+
+    h3 {
+      margin-top: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+
+      .btn-save {
+        @extend .btn;
+        @extend .btn-primary;
+        margin-right: 10px;
+      }
+
+      .btn-cancel {
+        @extend .btn;
+        @extend .btn-cancel;
+      }
+    }
+  }
+}
+
+/* Inputs */
+.modal .form-control {
+  width: 90%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+
+.modal .form-control:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================
+   Layout & Dashboard
+========================== */
+.dashboard-layout {
+  display: flex;
+  height: 100vh;
+  background: #f6f7fb;
+  font-family: "Poppins", sans-serif;
+  color: #333;
+}
+
+.sidebar {
+  width: 240px;
+  background-color: #00A3B9;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 15px;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  //fix nav side bar
+  height: 100vh;
+  overflow-y: auto;
+
+  h3 {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 30px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  ul li {
+    margin-bottom: 15px;
+  }
+
+  ul li a {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  ul li a:hover,
+  ul li a.active {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateX(4px);
+  }
+
+  .logout-container {
+    margin-top: auto;
+    text-align: center;
+  }
+}
+
+.content {
+  flex: 1;
+  padding: 40px;
+  background-color: #fff;
+  margin: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  overflow: auto !important;
+
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #00A3B9;
+  }
+
+  p {
+    font-size: 15px;
+    color: #555;
+  }
+}
+
+/* ==========================
+   Responsive
+========================== */
+@media (max-width: 992px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100%;
+    background: #2c3e50;
+    color: #fff;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+    z-index: 1000;
+    overflow-y: auto;
+    /* për scroll në lartësi */
+  }
+
+  .content {
+    margin: 15px;
+    padding: 25px;
+  }
+}
+
+@media (max-width: 576px) {
+  .sidebar ul li a {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .content {
+    padding: 20px;
+  }
+}
+
+/* ==========================
+   Login Container
+========================== */
+.login-container {
+  display: flex;
+  height: 100vh;
+
+  .login-left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f5f5f5;
+
+    .login-img {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+  }
+
+  .login-right {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .login-box {
+      width: 350px;
+      background-color: #fff;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+
+      .welcome-text {
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+        font-weight: 600;
+        color: #00A3B9;
+      }
+
+      p {
+        margin-bottom: 1.5rem;
+        color: #666;
+        font-size: 0.95rem;
+      }
+
+      form {
+        .form-group {
+          margin-bottom: 1rem;
+          text-align: left;
+
+          label {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            display: block;
+          }
+
+          input {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 0.95rem;
+
+            &:focus {
+              outline: none;
+              border-color: #00A3B9;
+              box-shadow: 0 0 5px rgba(0, 163, 185, 0.3);
+            }
+          }
+        }
+
+        .btn-primary {
+          width: 100%;
+          padding: 0.6rem;
+          background-color: #00A3B9;
+          color: #fff;
+          border: none;
+          border-radius: 4px;
+          font-size: 1rem;
+          cursor: pointer;
+          transition: 0.3s;
+
+          &:hover {
+            filter: brightness(85%);
+          }
+
+          &:disabled {
+            background-color: #a0cfd8;
+            cursor: not-allowed;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .login-container {
+    flex-direction: column;
+
+    .login-left,
+    .login-right {
+      flex: unset;
+      width: 100%;
+    }
+
+    .login-left {
+      padding: 20px;
+    }
+
+    .login-right {
+      padding: 20px;
+    }
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+
+  .modal {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    width: 450px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+
+    h3 {
+      margin-bottom: 15px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .user-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .user-item {
+      padding: 6px 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #f3f3f3;
+
+      &:hover {
+        background-color: #f0f8ff;
+      }
+    }
+
+    .selected-list {
+      margin-bottom: 10px;
+
+      .selected-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f5f5f5;
+        padding: 5px 10px;
+        border-radius: 6px;
+        margin-bottom: 5px;
+
+        .remove {
+          cursor: pointer;
+          color: #d9534f;
+          font-weight: bold;
+          font-size: 16px;
+        }
+      }
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+
+      .btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        background: #00A3B9;
+        color: #fff;
+      }
+
+      .btn-cancel {
+        background: #ccc;
+      }
+    }
+  }
+}
+
+.report-tabs {
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Header i tabs */
+.tab-header {
+  display: flex;
+  border-bottom: 2px solid #e6e6e6;
+  background-color: #fafafa;
+}
+
+/* Secili tab */
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 14px 0;
+  font-weight: 500;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 3px solid transparent;
+}
+
+/* Hover effect */
+.tab-item:hover {
+  background-color: #f3f7ff;
+  color: #00A3B9;
+}
+
+/* Tab aktiv */
+.active-tab {
+  color: #00A3B9;
+  background-color: #fff;
+  border-bottom: 3px solid #00A3B9;
+  font-weight: 600;
+}
+
+/* Përmbajtja poshtë tabs */
+.tab-content {
+  padding: 20px;
+}
+
+/* Tabela */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.table th {
+  background-color: #f9fafb;
+  text-align: left;
+  padding: 10px;
+  border-bottom: 2px solid #e6e6e6;
+}
+
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+/* Statuset */
+.completed {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.pending {
+  color: #ff9800;
+  font-weight: 600;
+}
+
+/* Butonat */
+.btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-view {
+  background-color: #28a745;
+  color: white;
+  margin-right: 8px;
+}
+
+.btn-download {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.btn-view:hover,
+.btn-download:hover {
+  opacity: 0.85;
+}
+
+/* =========================
+   TABLE CONTROLS (SEARCH + PAGINATION)
+========================= */
+.table-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+
+  /* SEARCH INPUT */
+  input[type="text"] {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    width: 200px;
+    transition: all 0.3s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    }
+  }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #007bff;
+      background-color: #fff;
+      color: #007bff;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+
+      &:hover:not(:disabled) {
+        background-color: #007bff;
+        color: #fff;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    span {
+      font-size: 14px;
+      font-weight: 500;
+      margin: 0 8px;
+      color: #555;
+    }
+
+    button.active {
+      background-color: #007bff;
+      color: #fff;
+      border-color: #007bff;
+    }
+  }
+}
+
+.employee-profile {
+  margin-top: 40px;
+  text-align: center;
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.profile-title {
+  font-size: 24px;
+  color: #333;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.profile-card {
+  display: inline-block;
+  background: white;
+  padding: 25px 40px;
+  border-radius: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  min-width: 300px;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 6px 0;
+}
+
+.profile-row .label {
+  color: #666;
+  font-weight: 500;
+}
+
+.profile-row .value {
+  color: #222;
+  font-weight: 600;
+}
+
+.welcome-message {
+  margin: 15px 0;
+  padding: 10px 15px;
+  background-color: #f0f4ff; // dritë blu për sidebar
+  color: #1a1a1a;
+  font-weight: 500;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: #dbe6ff; // ngjyrë pak më e theksuar kur hover
+  }
+}
+
+/* 🔹 MODAL BACKDROP */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+/* 🔹 MODAL BODY */
+.modal.bulk-report-modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 1500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+  animation: fadeInUp 0.25s ease;
+
+  h3 {
+    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #222;
+  }
+}
+
+
+/* 🔹 ROW - një rresht për çdo user */
+// .bulk-report-row {
+//   display: grid;
+//   grid-template-columns: 1.6fr 3fr 2.4fr 0.9fr 1fr;
+//   /* kolonat e njëjta si header */
+//   gap: 8px;
+//   align-items: center;
+//   padding: 8px 12px;
+//   border-bottom: 1px solid #f0f2f5;
+//   transition: background 0.12s ease;
+
+//   &:nth-child(even) {
+//     background: #fbfdff;
+//   }
+
+//   &:hover {
+//     background: #f1f7ff;
+//   }
+
+//   .user-name {
+//     font-weight: 600;
+//     color: #1f2937;
+//     display: flex;
+//     align-items: center;
+//     gap: 8px;
+//   }
+
+//   /* Input / textarea cell styling që duken si qeliza Excel */
+//   input[type="text"],
+//   input[type="number"],
+//   textarea,
+//   select {
+//     width: 100%;
+//     box-sizing: border-box;
+//     padding: 6px 8px;
+//     border: 1px solid #d1d7e0;
+//     border-radius: 4px;
+//     font-size: 13px;
+//     background: transparent;
+//     transition: box-shadow 0.14s ease, border-color 0.14s ease;
+//   }
+
+//   textarea {
+//     resize: vertical;
+//     min-height: 38px;
+//     max-height: 120px;
+//   }
+
+//   input:focus,
+//   textarea:focus,
+//   select:focus {
+//     outline: none;
+//     border-color: #4f8ef7;
+//     box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.08);
+//     background: #fff;
+//   }
+
+//   input[type="number"] {
+//     text-align: right;
+//   }
+// }
+
+// .bulk-report-header,
+// .bulk-report-row {
+//   display: grid;
+//   grid-template-columns: 1.6fr 3fr 2.4fr 0.9fr 1fr 1fr 1fr 1fr; 
+//   gap: 8px;
+//   align-items: center;
+//   padding: 8px 12px;
+// }
+
+// .bulk-report-header {
+//   font-weight: 600;
+//   background: #f5f7fa;
+//   border-bottom: 2px solid #e4e9f0;
+// }
+
+// .bulk-report-row {
+//   border-bottom: 1px solid #f0f2f5;
+// }
+.bulk-report-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+}
+
+.bulk-report-modal {
+  max-width: 1000px;
+  /* gjatësia totale e modal */
+  width: 90%;
+  margin: 0 auto;
+  padding: 20px;
+  overflow-x: auto;
+  /* scroll horizontal nëse nevojitet */
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+// .bulk-report-header,
+// .bulk-report-row {
+//   display: grid;
+//   grid-template-columns: 1.6fr 3fr 2.4fr 0.9fr 1fr 1fr 1fr 1fr;
+//   gap: 8px;
+//   align-items: center;
+//   padding: 8px 12px;
+//   min-width: 800px;
+//   /* nuk thyen rreshtin */
+//   box-sizing: border-box;
+// }
+/* GRID ME MIN-WIDTH QE MOS TE THYHET */
+.bulk-report-header,
+.bulk-report-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns:
+    1.2fr 1.4fr 1.2fr 1fr 1.3fr auto auto auto;
+  /* kolonat dinamike nga *ngIf */
+  gap: 8px;
+  align-items: center;
+
+  min-width: 1000px;
+  /* KY E RUAJTON FALESH! */
+}
+
+.bulk-report-header {
+  font-weight: 600;
+  background: #f5f7fa;
+  border-bottom: 2px solid #e4e9f0;
+  color: #333;
+}
+
+.bulk-report-row {
+  border-bottom: 1px solid #f0f2f5;
+  transition: background 0.12s ease;
+
+  &:nth-child(even) {
+    background: #fbfdff;
+  }
+
+  &:hover {
+    background: #f1f7ff;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: 1px solid #d1d7e0;
+    border-radius: 4px;
+    font-size: 13px;
+    background: transparent;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: #4f8ef7;
+    box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.08);
+    background: #fff;
+  }
+
+  input[type="number"] {
+    text-align: right;
+  }
+}
+
+/* në rast që shkon jashtë modal */
+.bulk-report-container {
+  overflow-x: auto;
+}
+
+/* 🔹 BUTONAT E FUNDIT */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px;
+  background: #fbfbfd;
+  border-top: 1px solid #f0f0f0;
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    background: #2563eb;
+    color: #fff;
+
+    &:hover {
+      background: #1d4ed8;
+    }
+  }
+
+  .btn-cancel {
+    background: #e5e7eb;
+    color: #111827;
+
+    &:hover {
+      background: #d1d5db;
+    }
+  }
+}
+
+/* 🔹 ANIMACION I BUTË PËR DALJEN E MODALIT */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 🔹 RESPONSIVE */
+@media (max-width: 820px) {
+  .bulk-report-header {
+    display: none;
+  }
+
+  .bulk-report-header,
+  .bulk-report-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .bulk-report-row {
+    .user-name {
+      margin-bottom: 4px;
+    }
+
+    input,
+    textarea {
+      font-size: 14px;
+    }
+  }
+
+  .bulk-report-header {
+    display: none;
+    /* fshi header në mobile */
+  }
+}
+
+.monthly-report-container {
+  max-width: 1000px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.report-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.report-info p {
+  font-size: 16px;
+  margin: 5px 0;
+}
+
+.table-container {
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #4a90e2;
+  color: #00A3B9;
+}
+
+th,
+td {
+  border: 1px solid #c28080;
+  padding: 10px;
+  text-align: center;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.loading {
+  text-align: center;
+  padding: 50px;
+  font-size: 18px;
+  color: #666;
+}
+
+.total-entry {
+  margin-top: 10px;
+  font-weight: bold;
+  color: #333;
+}
+
+.is-invalid {
+  border: 1px solid #e74c3c !important;
+  background-color: #fcebea;
+}
+
+.text-danger {
+  font-size: 12px;
+  color: #e74c3c;
+}
+
+/* ==============================
+   DASHBOARD LAYOUT
+   ============================== */
+
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  background: #00a3b9;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem;
+}
+
+/* User panel lart */
+// .user-panel {
+//   display: flex;
+//   align-items: center;
+//   padding: 1rem 0.5rem 1.2rem;
+//   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+//   margin-bottom: 1rem;
+// }
+
+.user-panel {
+  display: flex;
+  align-items: center;
+  padding: 1rem 0.5rem 1.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 1rem;
+  gap: 10px;
+  position: relative;
+  /* Kjo bën që dropdown të jetë absolute mbi këtë element */
+
+  /* Për tablet dhe mobile */
+  @media (max-width: 1024px) {
+    margin-top: 35px; // zhvendos më poshtë për të mos mbivendosur toggle button
+  }
+
+  /* Për telefona <768px */
+  @media (max-width: 768px) {
+    margin-top: 35px; // pak më poshtë
+  }
+
+  /* Për telefona shumë të vegjël <480px */
+  @media (max-width: 480px) {
+    margin-top: 35px; // më poshtë për very small screen
+  }
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #0f2a57;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.75rem;
+  flex-shrink: 0;
+}
+
+.avatar i {
+  font-size: 1.8rem;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.chart-container {
+  width: 100%;
+  max-width: 200px;
+  height: 200px;
+  margin-left: 0 !important;
+}
+
+.progress-values {
+  font-weight: bold;
+  font-size: 0.95rem;
+  margin-left: 55px;
+
+}
+
+.user-status {
+  display: flex;
+  align-items: center;
+  font-size: 0.8rem;
+  opacity: 0.85;
+  margin-top: 0.1rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1dd05d;
+  margin-right: 0.4rem;
+}
+
+/* Titulli i menusë */
+.menu-section-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 1.2rem 0 0.5rem;
+}
+
+/* Menu */
+.nav-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-menu li {
+  margin-bottom: 0.2rem;
+}
+
+.nav-menu a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  padding: 0.7rem 0.65rem;
+  border-radius: 0.6rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.95rem;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+.nav-menu a .nav-icon {
+  font-size: 1.1rem;
+  margin-right: 0.7rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* Hover & active */
+.nav-menu a:hover {
+  background: #102953;
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.nav-menu li.active>a {
+  background: linear-gradient(90deg, #fff3, #fff3);
+  color: #ffffff;
+}
+
+/* Logout poshtë */
+.logout-container {
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+
+.btn-logout {
+  width: 100%;
+  border: none;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
+  background: #e63946;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+
+.btn-logout i {
+  font-size: 1rem;
+}
+
+.btn-logout:hover {
+  background: #d02736;
+  transform: translateY(-1px);
+}
+
+/* Content */
+.content {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+/* ==============================
+   GLOBAL BUTTON STYLE
+   ============================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 50px !important;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: none !important;
+  cursor: pointer;
+  color: #fff !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease-in-out;
+}
+
+.btn i {
+  font-size: 0.85rem;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* TIPET E BUTONAVE */
+.btn-primary {
+  background: linear-gradient(135deg, #26a69a, #00897b) !important;
+}
+
+.btn-update {
+  background: linear-gradient(135deg, #ffca28, #f9a825) !important;
+}
+
+.btn-delete {
+  background: linear-gradient(135deg, #e53935, #c62828) !important;
+}
+
+.btn-info,
+.btn-view {
+  background: linear-gradient(135deg, #3f8cff, #5bd3ff) !important;
+}
+
+.btn:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* kur butoni është i çaktivizuar nga logjika */
+.disabled-btn {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* ==============================
+   CARD CONTAINERS (faqet kryesore)
+   ============================== */
+
+.projects-container,
+.users-container,
+.monthly-reports-container,
+.daily-reports-container,
+.change-password-container,
+.project-details-container,
+.settings-container,
+.user-details-container {
+  max-width: 1500px;
+  // margin: 2rem auto;
+  padding: 1.5rem 2rem;
+  background: linear-gradient(135deg, #f9fbff, #f4f7ff);
+  border-radius: 1.2rem;
+  box-shadow: 0 10px 25px rgba(15, 35, 95, 0.08);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Titujt e faqeve */
+.projects-header,
+.users-header,
+.report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.projects-header h2,
+.users-header h2,
+.report-header h2,
+.settings-container h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #132b4c;
+  margin: 0 0 1.2rem 0;
+}
+
+/* Btn Add Project / Add User në header */
+.projects-header .btn-primary,
+.users-header .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  border: none;
+  background: linear-gradient(135deg, #3f8cff, #5bd3ff);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 6px 14px rgba(63, 140, 255, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.projects-header .btn-primary i,
+.users-header .btn-primary i {
+  font-size: 0.9rem;
+}
+
+.projects-header .btn-primary:hover,
+.users-header .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(63, 140, 255, 0.45);
+  opacity: 0.95;
+}
+
+.projects-header .btn-primary:active,
+.users-header .btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* ==============================
+   SEARCH + PAGINATION
+   ============================== */
+
+.table-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.table-controls input[type="text"] {
+  flex: 1;
+  border-radius: 999px;
+  border: 1px solid #d3ddf0;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  outline: none;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.table-controls input[type="text"]:focus {
+  border-color: #3f8cff;
+  box-shadow: 0 0 0 2px rgba(63, 140, 255, 0.18);
+}
+
+.table-controls .pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #4f5f7a;
+}
+
+.table-controls .pagination button {
+  border-radius: 999px;
+  border: none;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  background: #e7eefc;
+  color: #20407a;
+  transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.table-controls .pagination button:hover:not(:disabled) {
+  background: #d4e1ff;
+  transform: translateY(-1px);
+}
+
+.table-controls .pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Error mesazhe */
+.error {
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.7rem;
+  background: #ffe6e8;
+  color: #b3261e;
+  font-size: 0.85rem;
+}
+
+/* ==============================
+   TABELAT (shared)
+   ============================== */
+
+.projects-container .table,
+.users-container .table,
+.monthly-reports-container .table,
+.daily-reports-container .table,
+.change-password-container .table,
+.project-details-container .table,
+.user-details-container .table,
+.container .table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(15, 35, 95, 0.06);
+  margin-bottom: 0.7rem;
+}
+
+/* Container për tabelat responsive */
+.user-details-container .table-responsive {
+  overflow-x: auto;
+  /* scroll horizontal */
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+
+/* Vetë tabela brenda container-it */
+.user-details-container .table-responsive table {
+  width: max-content;
+  /* tabela rritet sipas përmbajtjes */
+  min-width: 100%;
+  /* por nuk bën shrink nën container */
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(15, 35, 95, 0.06);
+}
+
+.projects-container .table thead,
+.users-container .table thead,
+.monthly-reports-container .table thead,
+.daily-reports-container .table thead,
+.change-password-container .table thead,
+.project-details-container .table thead,
+.user-details-container .table thead,
+.container .table thead {
+  background: linear-gradient(135deg, #e4edff, #dbe7ff);
+}
+
+.projects-container .table thead th,
+.users-container .table thead th,
+.monthly-reports-container .table thead th,
+.daily-reports-container .table thead th,
+.change-password-container .table thead th,
+.project-details-container .table thead th,
+.user-details-container .table thead th,
+.container .table thead th {
+  padding: 0.75rem 0.9rem;
+  font-size: 0.82rem;
+  text-align: left;
+  color: #1c355f;
+  font-weight: 600;
+  border-bottom: 1px solid #d0ddf7;
+  white-space: nowrap;
+}
+
+.projects-container .table tbody tr,
+.users-container .table tbody tr,
+.monthly-reports-container .table tbody tr,
+.daily-reports-container .table tbody tr,
+.change-password-container .table tbody tr,
+.project-details-container .table tbody tr,
+.user-details-container .table tbody tr,
+.container .table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.projects-container .table tbody tr:nth-child(odd),
+.users-container .table tbody tr:nth-child(odd),
+.monthly-reports-container .table tbody tr:nth-child(odd),
+.daily-reports-container .table tbody tr:nth-child(odd),
+.change-password-container .table tbody tr:nth-child(odd),
+.project-details-container .table tbody tr:nth-child(odd),
+.user-details-container .table tbody tr:nth-child(odd),
+.container .table tbody tr:nth-child(odd) {
+  background: #fbfdff;
+}
+
+.projects-container .table tbody tr:hover,
+.users-container .table tbody tr:hover,
+.monthly-reports-container .table tbody tr:hover,
+.daily-reports-container .table tbody tr:hover,
+.change-password-container .table tbody tr:hover,
+.project-details-container .table tbody tr:hover,
+.user-details-container .table tbody tr:hover,
+.container .table tbody tr:hover {
+  background: #f2f6ff;
+}
+
+.projects-container .table tbody td,
+.users-container .table tbody td,
+.monthly-reports-container .table tbody td,
+.daily-reports-container .table tbody td,
+.change-password-container .table tbody td,
+.project-details-container .table tbody td,
+.user-details-container .table tbody td,
+.container .table tbody td {
+  padding: 0.65rem 0.9rem;
+  font-size: 0.85rem;
+  color: #34435b;
+  vertical-align: middle;
+}
+
+/* Kolona Actions */
+.actions {
+  text-align: right;
+  white-space: nowrap;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.actions .btn {
+  font-size: 0.75rem;
+  padding: 0.35rem 0.75rem;
+}
+
+/* Total entries */
+.total-entry {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #465270;
+}
+
+/* Tekst qendror */
+.text-center {
+  text-align: center;
+}
+
+/* ==============================
+   MONTHLY REPORTS – LIST & DETAILS
+   ============================== */
+
+.monthly-reports-container .report-info {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: #34435b;
+}
+
+.monthly-reports-container .report-info p {
+  margin: 0.1rem 0;
+}
+
+.monthly-reports-container .table-container h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #132b4c;
+  margin-bottom: 0.8rem;
+}
+
+.monthly-reports-container td:last-child {
+  white-space: nowrap;
+}
+
+.monthly-reports-container td:last-child .btn {
+  font-size: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  margin-bottom: 0.15rem;
+}
+
+/* ==============================
+   PROJECT DETAILS PAGE
+   ============================== */
+
+.project-details-container .project-info.card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.2rem 1.5rem;
+  box-shadow: 0 10px 24px rgba(15, 35, 95, 0.08);
+  margin-bottom: 1.5rem;
+}
+
+.project-details-container .project-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #132b4c;
+  margin-bottom: 0.4rem;
+}
+
+.project-details-container .project-header p {
+  margin: 0.1rem 0;
+  font-size: 0.9rem;
+  color: #4a5675;
+}
+
+.project-details-container .project-header p strong {
+  color: #132b4c;
+}
+
+/* seksioni me tabelat (Managers & Users) */
+.tables-section {
+  margin-top: 1rem;
+}
+
+.tables-section .card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1rem 1.3rem;
+  box-shadow: 0 8px 18px rgba(15, 35, 95, 0.06);
+  margin-bottom: 1.5rem;
+}
+
+.tables-section .card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #132b4c;
+  margin-bottom: 0.8rem;
+}
+
+.tables-section .table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+
+/* ==============================
+   FORMS & INPUTS (shared)
+   ============================== */
+
+.form-group {
+  margin-bottom: 0.8rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: #2a3550;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid #d3ddf0;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.85rem;
+  outline: none;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: #3f8cff;
+  box-shadow: 0 0 0 2px rgba(63, 140, 255, 0.18);
+}
+
+.text-danger {
+  color: #c62828;
+  font-size: 0.75rem;
+}
+
+/* Form controls për settings */
+.settings-container .form-control {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid #d3ddf0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  outline: none;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.settings-container .form-control:focus {
+  border-color: #3f8cff;
+  box-shadow: 0 0 0 2px rgba(63, 140, 255, 0.18);
+}
+
+/* Alert mesazhet në settings */
+.alert {
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.8rem;
+}
+
+.alert-success {
+  background: #e6f4ea;
+  color: #1e7b34;
+  border: 1px solid #b3e0c3;
+}
+
+.alert-danger {
+  background: #fdecea;
+  color: #c62828;
+  border: 1px solid #f5c2c0;
+}
+
+/* search-input & select-input në assign modal */
+.search-input,
+.select-input {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid #d3ddf0;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.7rem;
+  outline: none;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-input:focus,
+.select-input:focus {
+  border-color: #3f8cff;
+  box-shadow: 0 0 0 2px rgba(63, 140, 255, 0.18);
+}
+
+/* validimi në bulk report */
+.is-invalid {
+  border-color: #e53935 !important;
+}
+
+/* ==============================
+   ASSIGN MODAL – LISTAT E USERAVE
+   ============================== */
+
+.user-list {
+  max-height: 200px;
+  border-radius: 0.8rem;
+  border: 1px solid #d3ddf0;
+  overflow-y: auto;
+  background: #ffffff;
+  margin-bottom: 0.8rem;
+}
+
+.user-item {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border-bottom: 1px solid #edf1fc;
+  transition: background 0.15s ease;
+}
+
+.user-item:hover {
+  background: #eef3ff;
+}
+
+.selected-list {
+  margin-top: 0.8rem;
+}
+
+.selected-list h4 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.selected-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #e3f2fd;
+  color: #1c355f;
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+  margin: 0 0.3rem 0.3rem 0;
+}
+
+.selected-item .remove {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* ==============================
+   MODALS (generic)
+   ============================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 1rem;
+}
+
+.modal {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.2rem 1.4rem;
+  max-width: 640px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 18px 40px rgba(15, 35, 95, 0.3);
+}
+
+.modal h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: #132b4c;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.btn-cancel {
+  background: #e0e7ff !important;
+  color: #1f2937 !important;
+}
+
+/* ==============================
+   BULK REPORT MODAL
+   ============================== */
+
+.bulk-report-modal {
+  max-width: 900px;
+}
+
+.bulk-report-header,
+.bulk-report-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.4fr 1.2fr 1fr 1.3fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bulk-report-header {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #4a5675;
+  margin-bottom: 0.5rem;
+}
+
+.bulk-report-header .col {
+  font-weight: 600;
+}
+
+.bulk-report-row {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #edf1fc;
+  font-size: 0.85rem;
+}
+
+.bulk-report-row .user-name {
+  font-weight: 600;
+}
+
+/* ==============================
+   PROFILE (Employee - My Profile)
+   ============================== */
+
+.employee-profile {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 1.5rem 2rem;
+}
+
+.employee-profile .profile-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #132b4c;
+  margin-bottom: 1rem;
+}
+
+.employee-profile .profile-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.2rem 1.5rem;
+  box-shadow: 0 10px 24px rgba(15, 35, 95, 0.08);
+}
+
+.employee-profile .profile-info .profile-row {
+  display: flex;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.employee-profile .profile-info .profile-row .label {
+  width: 80px;
+  font-weight: 600;
+  color: #4a5675;
+}
+
+.employee-profile .profile-info .profile-row .value {
+  color: #1f2937;
+}
+
+/* ==============================
+   USER DETAILS PAGE
+   ============================== */
+
+.user-details-container .user-info.card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.2rem 1.5rem;
+  box-shadow: 0 10px 24px rgba(15, 35, 95, 0.08);
+  margin-bottom: 1.5rem;
+}
+
+.user-details-container .user-header {
+  display: flex;
+  align-items: flex-start;
+  // justify-content: space-between;
+  gap: 1rem;
+}
+
+.user-details-container .user-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #132b4c;
+  margin-bottom: 0.4rem;
+}
+
+.user-details-container .user-header p {
+  margin: 0.12rem 0;
+  font-size: 0.9rem;
+  color: #4a5675;
+}
+
+.user-details-container .user-header p strong {
+  color: #132b4c;
+}
+
+/* Tabs për raportet */
+.report-tabs.card {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1rem 1.3rem;
+  box-shadow: 0 8px 18px rgba(15, 35, 95, 0.06);
+}
+
+.tab-header {
+  display: inline-flex;
+  padding: 0.2rem;
+  background: #edf2ff;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.tab-item {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: #4a5675;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab-item:not(.active-tab):hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.active-tab {
+  background: #ffffff;
+  color: #132b4c;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(15, 35, 95, 0.15);
+}
+
+.tab-content h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #132b4c;
+  margin-bottom: 0.8rem;
+}
+
+/* Status badge për raporte */
+.open,
+.closed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.open {
+  background: #e6f4ea;
+  color: #1e7b34;
+}
+
+.closed {
+  background: #fdecea;
+  color: #c62828;
+}
+
+/* ==============================
+   TOOLTIP (për butonat me class="tooltip")
+   ============================== */
+
+.tooltip {
+  position: relative;
+}
+
+/* vetëm në pajisje me hover (desktop) */
+@media (hover: hover) and (pointer: fine) {
+
+  .tooltip::after,
+  .tooltip::before {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+  }
+
+  .tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: #fff;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    opacity: 1;
+    z-index: 50;
+  }
+
+  .tooltip:hover::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: transparent transparent #1f2937 transparent;
+    opacity: 1;
+  }
+}
+
+/* ==============================
+   LOADING
+   ============================== */
+
+.loading {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #4a5675;
+  font-size: 0.95rem;
+}
+
+/* Scroll horizontal në mobile për tabela */
+// .projects-container,
+// .monthly-reports-container,
+// .daily-reports-container,
+// .project-details-container,
+// .user-details-container,
+// .container 
+// {
+//   overflow-x: auto;
+// }
+
+/* ==============================
+   RESPONSIVE
+   ============================== */
+
+@media (max-width: 768px) {
+
+  .projects-container,
+  .users-container,
+  .monthly-reports-container,
+  .daily-reports-container,
+  .change-password-container,
+  .project-details-container,
+  .settings-container,
+  .user-details-container {
+    margin: 1rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .projects-header,
+  .users-header,
+  .report-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .projects-header h2,
+  .users-header h2,
+  .report-header h2,
+  .settings-container h2 {
+    font-size: 1.3rem;
+  }
+
+  .table-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .btn {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+
+  .content {
+    padding: 1rem;
+  }
+
+  .sidebar {
+    width: 230px;
+    padding: 1.2rem 1rem;
+  }
+
+  .monthly-reports-container td:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .monthly-reports-container td:last-child .btn {
+    padding: 4px 10px;
+  }
+
+  .bulk-report-header,
+  .bulk-report-row {
+    grid-template-columns: 1.1fr 1.2fr 1.2fr 0.8fr 1fr;
+  }
+
+  .user-details-container .user-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tab-header {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* ===========================
+   LOGIN PAGE – MODERN DESIGN
+=========================== */
+
+.login-container {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  background: linear-gradient(135deg, #f5f7fb, #e9eef7);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------------------------
+   LEFT SIDE (IMAGE)
+--------------------------- */
+
+.login-left {
+  flex: 1;
+  background: #00a3b9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+
+  .login-img {
+    max-width: 85%;
+    height: auto;
+    filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.2));
+    border-radius: 1rem;
+  }
+}
+
+/* ---------------------------
+   RIGHT SIDE (FORM)
+--------------------------- */
+
+.login-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+
+  .login-box {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    padding: 2.2rem;
+    border-radius: 1.3rem;
+    box-shadow: 0 10px 28px rgba(15, 35, 95, 0.12);
+    text-align: center;
+    animation: fadeIn 0.5s ease-out;
+
+    .welcome-text {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #00a3b9;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      margin-bottom: 1.5rem;
+      color: #4a5675;
+      font-size: 1rem;
+    }
+
+    form {
+      width: 100%;
+
+      .form-group {
+        text-align: left;
+        margin-bottom: 1.3rem;
+
+        label {
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #20304a;
+          margin-bottom: 0.3rem;
+          display: block;
+        }
+
+        input {
+          width: 100%;
+          padding: 0.65rem 1rem;
+          border-radius: 999px;
+          border: 1px solid #d2d9e9;
+          font-size: 0.95rem;
+          outline: none;
+          background: #fdfdfd;
+          transition: all 0.2s ease;
+
+          &:focus {
+            border-color: #3f8cff;
+            box-shadow: 0 0 0 3px rgba(63, 140, 255, 0.2);
+          }
+        }
+      }
+
+      /* -------------------------
+         Login Button Style
+      ------------------------- */
+
+      .btn-primary {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #3f8cff, #5bd3ff);
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s ease-out;
+        box-shadow: 0 8px 18px rgba(63, 140, 255, 0.35);
+
+        &:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 22px rgba(63, 140, 255, 0.45);
+        }
+
+        &:active {
+          transform: translateY(0);
+          box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+}
+
+.toggle-sidebar-btn {
+  display: none;
+  /* Desktop */
+}
+
+/* ---------------------------
+   RESPONSIVE
+--------------------------- */
+
+@media (max-width: 900px) {
+  .login-left {
+    display: none;
+  }
+
+  .login-right {
+    flex: 1;
+  }
+}
+
+/* ---------------------------
+   Animation
+--------------------------- */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Default style për desktop */
+.update-btn {
+  margin-top: 25px;
+  // margin-right: 80px;
+  /* ose sipas nevojës */
+}
+
+/* Për tablet dhe mobile <1024px */
+@media (max-width: 1024px) {
+  .update-btn {
+    display: block;
+    margin: 20px 0 10px auto;
+    /* auto djathtas */
+  }
+}
+
+/* Për telefona <768px */
+@media (max-width: 768px) {
+  .update-btn {
+    display: block;
+    margin: 15px 0 10px auto;
+    /* auto djathtas */
+    width: fit-content;
+    /* nuk zgjatet në 100% */
+  }
+}
+
+/* ================================================
+   📱 RESPONSIVE DESIGN (Phones & Tablets)
+=============================================== */
+
+/* --------------------------------
+   Për pajisje deri në 1024px (tablet)
+-------------------------------- */
+@media (max-width: 1024px) {
+
+  .table-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .table-controls input {
+    width: 100%;
+    font-size: 1rem;
+    padding: 10px;
+  }
+
+  .pagination {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pagination button {
+    padding: 8px 12px;
+  }
+
+  .table th,
+  .table td {
+    font-size: 0.95rem;
+    padding: 8px;
+  }
+
+  .actions button {
+    font-size: 0.9rem;
+    padding: 5px 8px;
+  }
+
+  .modal {
+    width: 85%;
+    max-height: 90vh;
+  }
+
+  /* Sidebar hide/show */
+  .dashboard-layout {
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      transform: translateX(-100%);
+      z-index: 1000;
+      overflow-y: auto; // siguron që sidebar scrollohet në lartësi
+      padding-bottom: 3rem; // hapësirë poshtë për logout button
+    }
+
+    .sidebar.active {
+      transform: translateX(0);
+    }
+
+    .content {
+      padding: 15px;
+    }
+  }
+
+  .toggle-sidebar-btn {
+    display: block;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #2c3e50;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    z-index: 1100;
+  }
+
+  /* Table responsive */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+
+    .table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* --------------------------------
+   Për telefona <768px
+-------------------------------- */
+@media (max-width: 768px) {
+
+  .table th,
+  .table td {
+    font-size: 0.9rem;
+    padding: 8px 10px;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .actions button {
+    width: 100%;
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+
+  .total-entry {
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  .modal {
+    width: 95%;
+    padding: 15px;
+  }
+
+  .modal h3 {
+    font-size: 1.2rem;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+  }
+
+  .form-group input,
+  .form-group select {
+    font-size: 1rem;
+    padding: 8px 10px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-actions button {
+    width: 100%;
+  }
+
+  /* Table responsive */
+  .table-responsive .table {
+    width: max-content;
+    min-width: 100%;
+    white-space: nowrap;
+  }
+}
+
+/* --------------------------------
+   Për telefona shumë të vegjël <480px
+-------------------------------- */
+@media (max-width: 480px) {
+
+
+  .table-controls input {
+    font-size: 0.9rem;
+    padding: 8px;
+  }
+
+  .pagination span {
+    font-size: 0.85rem;
+  }
+
+  .table th,
+  .table td {
+    font-size: 0.85rem;
+    padding: 6px;
+  }
+
+  .actions button {
+    font-size: 0.85rem;
+    padding: 6px;
+  }
+
+  .modal {
+    width: 98%;
+    padding: 10px;
+  }
+
+  .modal h3 {
+    font-size: 1rem;
+  }
+
+  .profile-card {
+    padding: 12px;
+  }
+
+  .profile-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profile-row .label,
+  .profile-row .value {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .sidebar .logout-container {
+    padding: 2.5rem 1rem; // më pak hapësirë
+    text-align: center; // butoni qendrohet horizontalisht
+  }
+
+  .sidebar .logout-container .btn-logout {
+    padding: 6px 10px; // buton më i vogël
+    font-size: 0.9rem; // font më i vogël
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar .logout-container {
+    position: relative;
+    top: 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  .sidebar .logout-container .btn-logout {
+    width: 90%;
+    padding: 8px;
+    font-size: 1rem;
+  }
+}
+
+/* =========================
+   Tables brenda user-details-container për mobile/tablet
+========================= */
+/* =========================
+   Tables brenda user-details-container për tablet/mobile
+========================= */
+
+/* Për tablet deri 1024px */
+@media (max-width: 1024px) {
+  .user-details-container .tab-content {
+    padding: 15px;
+  }
+
+  .user-details-container .tab-content table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(15, 35, 95, 0.06);
+    margin-bottom: 0.7rem;
+  }
+
+  .user-details-container .tab-content table thead {
+    background: linear-gradient(135deg, #e4edff, #dbe7ff);
+  }
+
+  .user-details-container .tab-content table thead th {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.82rem;
+    text-align: left;
+    color: #1c355f;
+    font-weight: 600;
+    border-bottom: 1px solid #d0ddf7;
+    white-space: nowrap;
+  }
+
+  .user-details-container .tab-content table tbody td {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.85rem;
+    color: #34435b;
+    vertical-align: middle;
+  }
+
+  .user-details-container .tab-content h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .user-details-container .tab-content .table-controls input {
+    width: 100%;
+    font-size: 0.95rem;
+    padding: 8px;
+  }
+}
+
+/* Për telefona <768px */
+@media (max-width: 768px) {
+  .user-details-container .tab-content {
+    padding: 10px;
+  }
+
+  .user-details-container .tab-content h3 {
+    font-size: 1rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .user-details-container .tab-content table thead th,
+  .user-details-container .tab-content table tbody td {
+    font-size: 0.8rem;
+    padding: 6px 8px;
+  }
+
+  .user-details-container .tab-content .table-controls input {
+    font-size: 0.9rem;
+    padding: 6px 8px;
+  }
+}
+
+/* Për telefona shumë të vegjël <480px */
+@media (max-width: 480px) {
+  .user-details-container .tab-content {
+    padding: 8px;
+  }
+
+  .user-details-container .tab-content h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .user-details-container .tab-content table thead th,
+  .user-details-container .tab-content table tbody td {
+    font-size: 0.75rem;
+    padding: 4px 6px;
+  }
+
+  .user-details-container .tab-content .table-controls input {
+    font-size: 0.85rem;
+    padding: 5px 6px;
+  }
+}
+
+.no-report {
+  background-color: #f8d7da;
+  /* e kuqe e lehtë */
+  color: #721c24;
+  text-align: center;
+  padding: 4px 0;
+  /* hapësirë vertikale për qelizat */
+}
+
+.monthly-timesheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  // display: block;
+  // max-height: 70vh;
+  /* lartesia e scroll */
+  overflow-y: auto;
+}
+
+.monthly-timesheet-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: white;
+  /* për të mbuluar rreshtat poshtë */
+}
+
+.monthly-timesheet-table th {
+  background: #f0f0f0;
+  font-weight: bold;
+  text-align: center;
+  padding: 8px;
+}
+
+.info-icon {
+  color: #42c46d;
+  /* Ngjyra e btn-primary të Bootstrap */
+  cursor: pointer;
+  font-size: 1.2rem;
+  margin-left: 0.5rem;
+  /* hapësira e vogël midis butonit dhe ikonës */
+
+}
+
+.info-icon:hover {
+  opacity: 0.8;
+}
+
+.upload-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.upload-modal {
+  background: #fff;
+  padding: 25px 40px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.spinner {
+  margin: 0 auto 15px;
+  width: 40px;
+  height: 40px;
+  border: 4px solid #d6d6d6;
+  border-top-color: #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.col {
+  display: flex;
+  align-items: center;
+}
+
+.currency-selector {
+  display: flex;
+  flex-direction: column;
+  max-width: 180px;
+  margin-bottom: 1rem;
+
+  label {
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #333;
+  }
+
+  select {
+    padding: 0.55rem 0.8rem;
+    border-radius: 50px;
+    border: 1px solid #00A3B9;
+    background-color: #f5f7fa;
+    color: #333;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    appearance: none; // hiq arrow default browser
+    background-image: url("data:image/svg+xml,%3Csvg fill='%2300A3B9' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1rem;
+
+    &:hover {
+      border-color: #008b99;
+      box-shadow: 0 4px 10px rgba(0, 163, 185, 0.2);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #008b99;
+      box-shadow: 0 0 0 3px rgba(0, 163, 185, 0.15);
+      background-color: #fff;
+    }
+  }
+}
+
+
+.styled-field {
+  width: 120px;
+  /* gjerësia fikse */
+  height: 15px;
+  /* lartësia e njëjtë si inputet normale */
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #fff;
+  min-height: 15px;
+  /* për të pasur të njëjtën lartësi si input */
+  display: flex;
+  align-items: center;
+}
+
+.countdown-box {
+  display: inline-block;
+  background: linear-gradient(135deg, #8B0000, #8B0000) !important;
+  /* e njëjta ngjyrë si btn-primary */
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  //font-size: 0.9rem;
+  margin-right: 10px;
+}
+
+.countdown-text {
+  font-weight: bold;
+}
+
+.time-remaining-label {
+  color: #E63946 !important;
+  /* dark red / burgundy */
+  font-weight: 700;
+}
+
+// .project-header {
+//   display: flex;
+//   justify-content: space-between;
+//   align-items: flex-start;
+// }
+
+// .right-side {
+//   display: flex;
+//   //// flex-direction: column;
+//   align-items: flex-end;
+//   gap: 10px;
+// }
+
+
+// buttons n center for cell
+.right-side {
+  display: flex;
+  align-items: center;
+  /* jo flex-end */
+  justify-content: center;
+  flex-wrap: wrap;
+  /* lejon të kalojnë poshtë automatikisht */
+  gap: 10px;
+  width: 100%;
+}
+
+
+.countdown-box {
+  background: #E63946 !important;
+  /* vishnje */
+  color: white;
+  padding: 3px 12px;
+  border-radius: 15px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Kjo bën që butoni + countdown të qëndrojnë njëri poshtë tjetrit */
+.button-area {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+
+.table-controls>.button-area {
+  flex: 0 0 auto;
+  /* mos e shtrij në rresht */
+}
+
+.countdownreport-box {
+  // display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  background: #E63946 !important;
+  color: white;
+  padding: 3px 12px;
+  border-radius: 15px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  width: fit-content;
+  gap: 6px;
+  margin-top: 4px
+    /* hapesira që do ti */
+}
+
+.d-flex.flex-column.align-items-start {
+  gap: 10px !important;
+  /* Hapsira midis butonit dhe countdown */
+}
+
+
+.sidebar-item {
+  list-style: none;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  /* vendos ikonën dhe tekstin në të njëjtin rresht */
+  // justify-content: space-between; /* lë dropdown arrow në të djathtë */
+  padding: 10px 15px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  /* mund ta ndryshosh sipas hover-it ekzistues */
+}
+
+.submenu {
+  list-style: none;
+  padding-left: 20px;
+  /* hapsira e vogël brenda sidebar-it */
+}
+
+.submenu li a {
+  display: block;
+  padding: 10px 15px;
+  color: inherit;
+  /* përdor ngjyrën ekzistuese */
+  text-decoration: none;
+}
+
+.submenu li a:hover,
+.submenu li.active a {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.rotated {
+  transform: rotate(180deg);
+  transition: transform 0.3s;
+}
+
+.termination,
+.after-termination {
+  background-color: white !important;
+  color: black !important;
+}
+
+/* Sub-tab header - identik me .tab-header */
+.sub-tab-header {
+  display: flex;
+  border-bottom: 2px solid #e6e6e6;
+  background-color: #fafafa;
+  margin-bottom: 15px;
+}
+
+/* Secili sub-tab - identik me .tab-item */
+.sub-tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 14px 0;
+  font-weight: 500;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 3px solid transparent;
+}
+
+/* Hover effect - identik */
+.sub-tab-item:hover {
+  background-color: #f3f7ff;
+  color: #00A3B9;
+}
+
+/* Sub-tab aktiv - identik me .active-tab */
+.active-sub-tab {
+  color: #00A3B9 !important;
+  background-color: #fff;
+  border-bottom: 3px solid #00A3B9;
+  font-weight: 600;
+}
+
+.text-danger {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+/* Blloku kryesor i kompanisë */
+.vega-group-info {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+  font-family: 'Arial', sans-serif;
+}
+
+/* Titulli kryesor */
+.vega-group-info h2 {
+  font-size: 1.8rem;
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+
+/* Informacioni bazë i kompanisë */
+.company-details p {
+  margin: 0.3rem 0;
+  color: #555555;
+}
+
+/* Seksioni i statistikave */
+.stats-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Card-et individuale për statistika */
+.stat-card {
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card h5 {
+  font-size: 1.1rem;
+  color: #333333;
+  margin-bottom: 0.5rem;
+}
+
+.stat-card p.fs-4 {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0.5rem 0;
+  color: #00A3B9;
+}
+
+.stat-card small {
+  color: #666666;
+}
+
+/* Hover efekt për card-et */
+// .stat-card:hover {
+//   transform: translateY(-5px);
+//   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+// }
+
+/* Për responsive layout */
+@media (max-width: 768px) {
+  .stats-section {
+    flex-direction: column;
+  }
+}
+
+.user-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 32px 40px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+
+  /* 🔥 Zgjerimi */
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Header */
+.user-header {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  /* 🔥 më afër avatarit */
+  margin-bottom: 32px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 20px;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-main-info {
+  // display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+
+.user-main-info h2 {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  /* 🔥 më kompakte */
+}
+
+
+
+.role-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 6px 14px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 13px;
+  border-radius: 999px;
+}
+
+/* Details */
+.user-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  /* 🔥 3 kolona */
+  gap: 24px 32px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-item.full {
+  grid-column: span 3;
+}
+
+.label {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.value {
+  font-size: 15px;
+  color: #111827;
+  font-weight: 500;
+}
+
+.value small {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.table-container {
+  overflow-x: auto;
+  /* Scroll horizontal nëse tabela është më e gjerë */
+  overflow-y: visible;
+  /* Vertikalisht, tabela shfaq të gjithë rreshtat */
+  width: 100%;
+}
+
+.download-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 999999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay-content {
+  background: #ffffff;
+  padding: 32px 40px;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 280px;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #ddd;
+  border-top: 5px solid #0d6efd;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.employee-profile {
+  max-width: 600px;
+  margin: 20px auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.profile-title {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #333;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.profile-card {
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  transition: transform 0.2s;
+}
+
+.profile-card:hover {
+  transform: translateY(-5px);
+}
+
+.profile-info .profile-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.profile-info .label {
+  font-weight: 500;
+  color: #555;
+}
+
+.profile-info .value {
+  font-weight: 600;
+  color: #111;
+}
+
+.profile-additional {
+  margin-top: 20px;
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+}
+
+.info-label {
+  font-weight: 500;
+  color: #777;
+}
+
+.info-value {
+  font-weight: 600;
+  color: #222;
+}
+
+.user-header {
+  display: flex;
+  align-items: center;
+  /* për ta bërë vertikalisht në qendër */
+}
+
+.user-header .right-side {
+  margin-left: auto;
+  /* shtyn elementin deri në të djathtë */
+}
+
+//setting button on center fro cell
+@media (max-width: 768px) {
+  .user-header .right-side {
+    margin-left: 0;
+    /* vetëm në mobile hiqet */
+  }
+}
+
+.overdue-row {
+  background-color: #ffcccc;
+  /* ngjyrë e kuqe e lehtë */
+  color: #a10000;
+  /* tekst i kuq më i theksuar */
+}
+
+.contract-overdue td {
+  background-color: #ffe5e5 !important;
+  /* ngjyrë e kuqe e lehtë */
+  color: #b30000;
+  /* tekst i kuq */
+  // font-weight: bold;
+}
+
+.required-label::after {
+  content: ' *';
+  color: red;
+}
+
+.red-line {
+  color: red;
+  font-weight: bold;
+}
+
+.no-report {
+  background-color: #ffe6e6;
+  /* opsionale, sfond i kuq i lehtë */
+}
+
+.nav-buttons {
+  top: 15px;
+  left: 15px;
+  /* ose right: 15px për ikonën forward */
+  z-index: 9999;
+  display: flex;
+  gap: 15px;
+  /* hapësira midis ikonave */
+}
+
+.nav-buttons i {
+  font-size: 32px;
+  /* madhësia e ikonës */
+  color: #00A3B9;
+  /* ngjyra blu, mund të ndryshohet */
+  cursor: pointer;
+  /* tregon që është klikueshme */
+  transition: color 0.2s;
+}
+
+.nav-buttons i:hover {
+  color: #00A3B9;
+  /* ndryshon ngjyra kur hover */
+}
+
+// .no-report-badge {
+//   color: #b00020;              /* e kuqe për shkrimin */
+//   background-color: #fdecea;   /* e kuqe e lehtë për background */
+//   padding: 4px 8px;
+//   border-radius: 6px;
+//   font-weight: 600;
+//   font-size: 0.85rem;
+//   border: 1px solid #f5c2c7;
+//   white-space: nowrap;
+// }
+.no-report-badge {
+  color: #842029;
+  background-color: #f8d7da;
+  border: 1px solid #f5c2c7;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.report-status-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* 🟢 ON TIME */
+.on-time-badge {
+  color: #0f5132;
+  background-color: #d1e7dd;
+  border: 1px solid #badbcc;
+}
+
+/* 🟡 LATE */
+.late-badge {
+  color: #664d03;
+  background-color: #fff3cd;
+  border: 1px solid #ffecb5;
+}
+
+/* Container kryesor */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* user details rritet sipër */
+.user-details {
+  flex: 1;
+}
+
+/* stat cards gjithmonë poshtë */
+.stats-wrapper {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* dy karta paralel */
+.stat-card {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f8f9fa;
+  text-align: center;
+}
+
+.dashboard-cards {
+  padding: 30px;
+
+  h2 {
+    margin-bottom: 25px;
+    font-weight: 600;
+  }
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 25px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  .card-icon {
+    font-size: 32px;
+    color: #00A3B9;
+    margin-bottom: 15px;
+  }
+
+
+  h3 {
+    margin: 10px 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  p {
+    font-size: 14px;
+    color: #6b7280;
+  }
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+  }
+}
+
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  /* kjo e vendos logout në të djathtë */
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+
+.logout-btn {
+  background: #ff4d4f;
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logout-btn:hover {
+  background: #ff2d2f;
+}
+
+.dashboard-title {
+  text-transform: uppercase;
+}
+
+.title-wrapper {
+  flex-shrink: 1;
+  /* ose flex: 0 1 auto */
+}
+
+.table-header h3 {
+  display: inline-block;
+  margin: 0;
+}
+
+.modal-category {
+  z-index: 2000;
+  /* më i lartë se modal-i i procesit */
+}
+
+.modal-backdrop-category {
+  z-index: 1999;
+}
+
+.chart-container {
+  width: 100%;
+  max-width: 230px;
+  height: 230px;
+  margin: 0 auto;
+}
+
+// .progress-values {
+//   font-weight: bold;
+//   font-size: 1rem;
+// }
+
+.category-row:hover {
+  background-color: #e9ecef;
+}
+
+.category-row i {
+  transition: transform 0.2s ease;
+}
+
+/* Category row default */
+.category-row {
+  transition: background-color 0.3s ease;
+}
+
+/* Kur është expanded */
+.category-row.category-expanded td {
+  background-color: #d1e7dd;
+  /* light green */
+}
+
+
+
+.column-header-wrapper {
+  position: relative;
+  /* reference per dropdown */
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.filter-dropdown {
+  position: fixed;
+  background: white;
+  border: 1px solid #ccc;
+  padding: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  z-index: 9999;
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 200px;
+}
+
+.filter-dropdown label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.filter-dropdown button {
+  margin-top: 5px;
+  align-self: flex-start;
+}
+
+.filter-badge {
+  position: absolute;
+  top: 10px;
+  right: 0.5px;
+  width: 11px;
+  height: 5px;
+  background-color: #00A3B9;
+  border-radius: 20%;
+}
+
+.project-details-container {
+  position: relative;
+  /* shumë e rëndësishme për të bërë absolute brenda saj */
+}
+
+.nav-buttons-inside {
+  position: absolute;
+  top: 50%;
+  /* në mes vertikalisht */
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  /* majtas dhe djathtas */
+  padding: 0 10px;
+  pointer-events: none;
+  /* vetëm ikonat janë klikueshme */
+}
+
+.nav-buttons-inside i {
+  font-size: 2rem;
+  color: #00A3B9;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s;
+}
+
+.nav-buttons-inside i:hover {
+  transform: scale(1.2);
+}
+
+.project-link {
+  color: #00A3B9;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.project-link:hover {
+  color: #007b8a;
+}
+
+.custom-dropdown {
+  width: 250px;
+  position: relative;
+}
+
+.dropdown-header {
+  padding: 8px;
+  cursor: pointer;
+  background-color: #f1f1f1;
+  border: 1px solid #ccc;
+}
+
+.dropdown-body {
+  position: absolute;
+  /* DEL mbi tabelë */
+  top: 100%;
+  /* direkt poshte header */
+  left: 0;
+  width: 100%;
+  border: 1px solid #ccc;
+  background: white;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 9999;
+  /* mbi gjithçka tjetër */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.category {
+  font-weight: bold;
+  padding: 5px 8px;
+  cursor: pointer;
+  background-color: #eee;
+}
+
+.category span {
+  float: right;
+}
+
+.process-list div {
+  padding: 4px 16px;
+  cursor: pointer;
+}
+
+.process-list div:hover {
+  background-color: #ddd;
+}
+
+.file-icon {
+  cursor: pointer;
+  color: #00A3B9;
+  font-size: 18px;
+  transition: 0.2s ease;
+}
+
+.file-icon:hover {
+  transform: scale(1.15);
+  color: #008a9d;
+}
+
+.progress-graph {
+  display: flex;
+  flex-direction: column;
+  /* vendos elementët njëri poshtë tjetrit */
+  align-items: flex-start;
+  /* majtas */
+}
+
+.progress-graph .label {
+  margin-bottom: 10px;
+  /* hapësirë mes Progress dhe grafikut */
+  font-weight: 600;
+}
+
+.chart-container {
+  width: 250px;
+  /* ose sa të duash */
+}
+
+.main-tab {
+  display: inline-block;
+  padding: 12px 18px;
+  font-weight: 700;
+  font-size: 21px;
+  color: #00A3B9;
+  // border-bottom: 3px solid #00A3B9;
+}
+
+/* Kolonat të kenë resize horizontal */
+.resizable-col {
+  resize: horizontal;
+  overflow: auto;
+  min-width: 180px;
+  max-width: 600px;
+}
+
+/* Qeliza JSON */
+.json-cell {
+  max-width: 550px;
+  vertical-align: top;
+}
+
+/* Wrapper me scroll */
+.json-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* JSON default (collapsed) */
+.json-cell pre {
+  white-space: pre-wrap;
+  /* WRAP tekstin */
+  word-break: break-word;
+  max-height: 20px;
+  overflow: auto;
+  background: #f7f7f7;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Kur është expanded */
+.json-cell pre.expanded {
+  max-height: 200px;
+}
+
+.json-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.json-modal {
+  background: white;
+  padding: 1rem;
+  border-radius: 5px;
+  width: 50%;
+  max-height: 80%;
+  display: flex;
+  flex-direction: column;
+}
+
+.json-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.json-modal-body {
+  margin-top: 1rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+
+
+}
+
+.notification-bell {
+  position: relative;
+  cursor: pointer;
+  font-size: 24px;
+  color: #ffffff;
+  margin-left: 5px;
+  display: inline-block;
+  /* siguron që position relative funksionon mirë */
+
+}
+
+.notification-bell:hover {
+  color: #000;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: rgb(236, 7, 7);
+  color: white;
+  font-size: 10px;
+  padding: 2px 2px;
+  border-radius: 50%;
+  // line-height: 1;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: 85px;
+  /* poshtë ikonës */
+  left: 200px;
+  /* hapet nga e majta e ikonës */
+  width: 400px;
+  max-height: 400px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+}
+
+.dropdown-header {
+  background-color: #e8f5e9;
+  /* green-ish */
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #333;
+  border-bottom: 1px solid #ddd;
+}
+
+.notification-list {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.2s;
+}
+
+.notification-item:hover {
+  background-color: #f5f5f5;
+}
+
+.notif-image img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  margin-right: 12px;
+}
+
+.notif-content {
+  flex: 1;
+}
+
+.notif-title {
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.notif-desc {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 4px;
+}
+
+.notif-date {
+  font-size: 11px;
+  color: #999;
+}
+
+.no-notifications {
+  padding: 16px;
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+}
+
+.show-all {
+  padding: 10px 16px;
+  text-align: center;
+  border-top: 1px solid #ddd;
+  background-color: #fafafa;
+}
+
+.show-all a {
+  text-decoration: none;
+  color: #00a3b9;
+  font-weight: bold;
+}
+
+.notification-item.unread {
+  background-color: #92a1b3;
+  font-weight: 600;
+  border-left: 3px solid #007bff;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 10px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+}
+
+.brand-subtitle {
+  font-size: 11px;
+  color: #9ca3af;
+}

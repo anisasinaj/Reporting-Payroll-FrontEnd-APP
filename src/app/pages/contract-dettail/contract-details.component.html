@@ -1,0 +1,726 @@
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+<div class="project-details-container">
+  <div class="project-info card">
+    <!-- <div class="project-header" style="display: flex; justify-content: space-between; align-items: flex-start;"> -->
+
+    <!-- LEFT SIDE -->
+    <div class="user-header">
+      <div class="avatar">{{ contract?.name?.charAt(0) }}</div>
+      <div>
+        <h2>{{ contract?.name }}</h2>
+        <p class="text-muted">{{ contract?.description || '-' }}</p>
+      </div>
+      <!-- RIGHT SIDE -->
+      <div class="right-side">
+
+        <!-- Add Ticket Button -->
+        <button class="btn btn-primary mt-2" (click)="openAddTicketModal(contract?.contract_id)">
+          <i class="fas fa-plus"></i> Add Ticket
+        </button>
+
+        <!-- Countdown -->
+        <div *ngIf="contract?.end_date" class="countdown-box">
+          Deadline:
+          <span class="countdown-text ms-1">{{ countdownContract }}</span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- <div class="user-details">
+      <div class="detail-item">
+        <span class="label">Connection</span>
+        <span class="value">{{ contract?.contract_connection || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Price</span>
+        <span class="value">{{ contract?.price | number:'1.0-2' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Duration (years)</span>
+        <span class="value">{{ contract?.duration_years || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Paid</span>
+        <span class="value">{{ contract?.is_payed ? 'Yes' : 'No' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Type</span>
+        <span class="value">{{ contract?.contract_type || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Client Name</span>
+        <span class="value">{{ contract?.client_name || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Start Date</span>
+        <span class="value">{{ contract?.start_date | date:'mediumDate' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">End Date</span>
+        <span class="value">{{ contract?.end_date | date:'mediumDate' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Company</span>
+        <span class="value">{{ contract?.company_name || '-' }}</span>
+      </div>
+
+      <div class="detail-item" *ngIf="contract?.subs_name">
+        <span class="label">Subsidiary</span>
+        <span class="value">{{ contract?.subs_name }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Created By</span>
+        <span class="value">{{ contract?.creator_name || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Created At</span>
+        <span class="value">{{ contract?.created_at | date:'medium' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Updated At</span>
+        <span class="value">{{ contract?.updated_at | date:'medium' }}</span>
+      </div>
+      <div class="col-md-6 mb-3">
+        <div class="stat-card p-3 border rounded text-center bg-light">
+          <h5>Total Maintenances</h5>
+
+          <p class="fs-4">
+            {{ totalMaintenance }}
+          </p>
+
+          <small>
+            To Do: {{ maintenanceTodo || '—' }} |
+            Done: {{ maintenanceDone || '—' }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <div class="stat-card p-3 border rounded text-center bg-light">
+          <h5>Total Tickets</h5>
+
+          <p class="fs-4">
+            {{ totalTickets }}
+          </p>
+
+          <small>
+            To Do: {{ ticketsTodo || '—' }} |
+            Done: {{ ticketsDone || '—' }}
+          </small>
+        </div>
+      </div>
+
+
+    </div> -->
+
+
+
+    <div class="user-details">
+
+      <div class="detail-item">
+        <span class="label">Client Name</span>
+        <span class="value">{{ contract?.client_name || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Contact Person</span>
+        <span class="value">{{ contract?.contact_person || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Contact Phone</span>
+        <span class="value">{{ contract?.contact_phone || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Connection</span>
+        <span class="value">{{ contract?.contract_connection || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Price</span>
+        <span class="value">{{ contract?.price | number:'1.0-2' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Duration (years)</span>
+        <span class="value">{{ contract?.duration_years || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Paid</span>
+        <span class="value">{{ contract?.is_payed ? 'Yes' : 'No' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Type</span>
+        <span class="value">{{ contract?.contract_type || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">System Type</span>
+        <span class="value">{{ contract?.system_type || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Structure Type</span>
+        <span class="value">{{ contract?.structure_type || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">System Size (kWp)</span>
+        <span class="value">{{ contract?.system_size_kwp || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Included Services</span>
+        <span class="value">
+          {{ formatIncludedServices(contract?.included_services) }}
+        </span>
+      </div>
+
+
+      <div class="detail-item">
+        <span class="label">Project Code</span>
+        <span class="value">{{ contract?.project_code || '-' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Company</span>
+        <span class="value">{{ contract?.company_name || '-' }}</span>
+      </div>
+
+      <div class="detail-item" *ngIf="contract?.subs_name">
+        <span class="label">Subsidiary</span>
+        <span class="value">{{ contract?.subs_name }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Start Date</span>
+        <span class="value">{{ contract?.start_date | date:'mediumDate' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">End Date</span>
+        <span class="value">{{ contract?.end_date | date:'mediumDate' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Created By</span>
+        <span class="value">{{ contract?.creator_name || '-' }}</span>
+      </div>
+
+      <!-- <div class="detail-item">
+        <span class="label">Created At</span>
+        <span class="value">{{ contract?.created_at | date:'medium' }}</span>
+      </div> -->
+
+      <!-- <div class="detail-item">
+        <span class="label">Updated At</span>
+        <span class="value">{{ contract?.updated_at | date:'medium' }}</span>
+      </div> -->
+
+      <!-- Stats: leave as-is -->
+      <!-- <div class="col-md-6 mb-3">
+        <div class="stat-card p-3 border rounded text-center bg-light">
+          <h5>Total Maintenances</h5>
+
+          <p class="fs-4">
+            {{ totalMaintenance }}
+          </p>
+
+          <small>
+            To Do: {{ maintenanceTodo || '—' }} |
+            Done: {{ maintenanceDone || '—' }}
+          </small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <div class="stat-card p-3 border rounded text-center bg-light">
+          <h5>Total Tickets</h5>
+
+          <p class="fs-4">
+            {{ totalTickets }}
+          </p>
+
+          <small>
+            To Do: {{ ticketsTodo || '—' }} |
+            Done: {{ ticketsDone || '—' }}
+          </small>
+        </div>
+      </div> -->
+      <div class="detail-item" *ngIf="contract?.latitude !== null && contract?.longitude !== null">
+        <span class="label">Location</span>
+        <span class="value">
+
+          <!-- Koordinatat (click → copy) -->
+          <span class="coords" title="Click to copy" (click)="copyCoords(contract.latitude, contract.longitude)"
+            style="cursor:pointer; font-weight:500;">
+            {{ contract.latitude }}, {{ contract.longitude }}
+          </span>
+
+          <!-- Google Maps -->
+          <a class="ms-2" target="_blank" rel="noopener"
+            [href]="'https://www.google.com/maps?q=' + contract.latitude + ',' + contract.longitude"
+            title="Open in Google Maps">
+            📍 Maps
+          </a>
+
+          <!-- Google Earth -->
+          <a class="ms-2" target="_blank" rel="noopener"
+            [href]="'https://earth.google.com/web/search/' + contract.latitude + ',' + contract.longitude"
+            title="Open in Google Earth">
+            🌍 Earth
+          </a>
+
+        </span>
+      </div>
+
+    </div>
+    <div class="stats-wrapper">
+      <div class="stat-card">
+        <h5>Total Maintenances</h5>
+        <p class="fs-4">{{ totalMaintenance }}</p>
+        <small>
+          To Do: {{ maintenanceTodo || '—' }} |
+          Done: {{ maintenanceDone || '—' }}
+        </small>
+      </div>
+
+      <div class="stat-card">
+        <h5>Total Tickets</h5>
+        <p class="fs-4">{{ totalTickets }}</p>
+        <small>
+          To Do: {{ ticketsTodo || '—' }} |
+          Done: {{ ticketsDone || '—' }}
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- </div> -->
+
+<!-- ===================== TABS ===================== -->
+<div class="report-tabs card mt-4">
+  <div class="tab-header">
+    <div class="tab-item" [class.active-tab]="activeTab === 'maintenance'" (click)="activeTab = 'maintenance'">
+      Maintenance
+    </div>
+    <div class="tab-item" [class.active-tab]="activeTab === 'ticket'" (click)="activeTab = 'ticket'">
+      Tickets
+    </div>
+  </div>
+
+  <!-- ===================== TAB CONTENT ===================== -->
+  <div class="tab-content mt-2">
+
+    <!-- ===================== MAINTENANCE TAB ===================== -->
+    <div *ngIf="activeTab === 'maintenance'">
+      <div *ngIf="contractMaintenances.length > 0; else noMaintenance">
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <!-- <th>#</th> -->
+                <th>Maintenance No</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Overdue Date</th>
+                <th>Completed At</th>
+                <th>Notes</th>
+                <th>Created At</th>
+                <th>Updated At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of contractMaintenances; let i = index" [ngClass]="{'overdue-row': isOverdue(m)}">
+                <!-- <td>{{ i + 1 }}</td> -->
+                <td>{{ m.maintenance_no }}</td>
+                <td>{{ m.maintenance_name }}</td>
+                <td>{{ m.status }}</td>
+                <td>{{ m.overdue_date | date:'mediumDate' }}</td>
+                <td>{{ m.maintenance_date ? (m.maintenance_date | date:'medium') : '-' }}</td>
+                <td>{{ m.notes || '-' }}</td>
+                <td>{{ m.created_at | date:'medium' }}</td>
+                <td>{{ m.updated_at | date:'medium' }}</td>
+                <td>
+                  <button class="btn btn-sm btn-update me-1" (click)="openUpdateMaintenanceModal(m)">
+                    Update
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <ng-template #noMaintenance>
+        <p class="text-muted">No maintenance records found.</p>
+      </ng-template>
+    </div>
+
+    <!-- ===================== TICKET TAB ===================== -->
+    <div *ngIf="activeTab === 'ticket'">
+      <div *ngIf="contractTickets.length > 0; else noTicket">
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <!-- <th>#</th> -->
+                <th>Description</th>
+                <th>Status</th>
+                <th>SLA</th>
+                <th>Resolution Time</th>
+                <th>Overdue Datetime</th>
+                <th>Created By</th>
+                <th>Created At</th>
+                <th>Resolved At</th>
+                <th>Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of contractTickets; let i = index" [ngClass]="{'overdue-row': isTicketOverdue(t)}">
+                <!-- <td>{{ i + 1 }}</td> -->
+                <td>{{ t.description }}</td>
+                <td>{{ t.status }}</td>
+                <td>{{ t.sla }}</td>
+                <td>{{ t?.resolution_time}}</td>
+                <td>{{ t.overdue_datetime ? (t.overdue_datetime | date:'medium') : '-' }}</td>
+                <td>{{ t.creator_name || '-' }}</td>
+                <td>{{ t.created_at | date:'medium' }}</td>
+                <td>{{ t.resolved_at ? (t.resolved_at | date:'medium') : '-' }}</td>
+                <td>{{ t.notes || '-' }}</td>
+                <td>
+                  <button class="btn btn-sm btn-update me-1" (click)="openUpdateTicketModal(t)">Update</button>
+                  <button class="btn btn-sm btn-delete" (click)="deleteTicket(t.ticket_id)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <ng-template #noTicket>
+        <p class="text-muted">No tickets found.</p>
+      </ng-template>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+<!-- ================= UPDATE CONTRACT MODAL ================= -->
+<div *ngIf="showContractModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Update Operation & Maintenance</h3>
+
+    <form #contractForm="ngForm" (ngSubmit)="saveContract()" novalidate>
+
+      <div class="form-group">
+        <label>Operation & Maintenance Name</label>
+        <input type="text" [(ngModel)]="contractFormData.name" name="contract_name" required />
+        <p *ngIf="contractForm.submitted && !contractFormData.contract_name" class="error-message">
+          Operation & Maintenance name is required.
+        </p>
+      </div>
+
+      <!-- Company -->
+      <div class="form-group">
+        <label for="company">Company</label>
+        <div class="custom-select-wrapper">
+          <select id="company" [(ngModel)]="contractFormData.company_id" name="company_id" required>
+            <option value="">Select Company</option>
+            <option *ngFor="let c of companies" [value]="c.company_id">
+              {{ c.name }}
+            </option>
+          </select>
+        </div>
+
+        <p *ngIf="contractForm.submitted && !contractFormData.company_id" class="error-message">
+          Please select a company.
+        </p>
+      </div>
+      <div class="form-group">
+        <label>Start Date</label>
+        <input type="date" [(ngModel)]="contractFormData.start_date" name="start_date" required />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="contractFormData.description" name="description"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="date" [(ngModel)]="contractFormData.end_date" name="end_date" required />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-cancel" type="button" (click)="closeContractModal()">Cancel</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+
+<!-- ================= ADD/UPDATE TICKET MODAL ================= -->
+<!-- <div *ngIf="showTicketModal" class="modal-backdrop">
+
+  <div class="modal">
+    <h3>{{ editingTicket ? 'Update Ticket' : 'Add Ticket' }}</h3>
+
+    <form #ticketForm="ngForm" (ngSubmit)="saveTicket()" novalidate>
+
+      <div class="form-group">
+        <label>Title</label>
+        <textarea [(ngModel)]="ticketFormData.description" name="description" required></textarea>
+        <p *ngIf="ticketForm.submitted && !ticketFormData.description" class="error-message">
+          Title is required.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select [(ngModel)]="ticketFormData.status" name="status" required>
+          <option *ngIf="!editingTicket" value="To Do">To Do</option>
+
+          <ng-container *ngIf="editingTicket">
+            <option value="To Do">To Do</option>
+            <option value="Done">Done</option>
+          </ng-container>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>SLA Priority</label>
+        <select [(ngModel)]="ticketFormData.sla" name="sla" required>
+          <option value="">Select SLA</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Resolution Time (hours)</label>
+        <input type="number" [(ngModel)]="ticketFormData.resolution_time" name="resolution_time" min="1" required />
+      </div>
+      <div class="form-group" *ngIf="editingTicket">
+        <label>Resolved at </label>
+        <input type="datetime-local" [(ngModel)]="ticketFormData.resolved_at" name="resolved_at" />
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea [(ngModel)]="ticketFormData.notes" name="notes"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit">{{ editingTicket ? 'Update' : 'Save' }}</button>
+        <button class="btn btn-cancel" type="button" (click)="closeTicketModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div *ngIf="showMaintenanceModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>{{ editingMaintenance ? 'Update Maintenance' : 'Add Maintenance' }}</h3>
+
+    <form #maintenanceForm="ngForm" (ngSubmit)="saveMaintenance()" novalidate>
+
+      <div class="form-group">
+        <label>Maintenance No</label>
+        <input type="text" [(ngModel)]="maintenanceFormData.maintenance_no" name="maintenance_no" required />
+        <p *ngIf="maintenanceForm.submitted && !maintenanceFormData.maintenance_no" class="error-message">
+          Maintenance No is required.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" [(ngModel)]="maintenanceFormData.maintenance_name" name="maintenance_name" required />
+        <p *ngIf="maintenanceForm.submitted && !maintenanceFormData.maintenance_name" class="error-message">
+          Name is required.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select [(ngModel)]="maintenanceFormData.status" name="status" required>
+          <option value="">Select Status</option>
+          <option value="To Do">To Do</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Overdue Date</label>
+        <input type="datetime-local" [(ngModel)]="maintenanceFormData.overdue_date" name="overdue_date" readonly />
+      </div>
+
+      <div class="form-group">
+        <label>Completed At</label>
+        <input type="datetime-local" [(ngModel)]="maintenanceFormData.maintenance_date" name="maintenance_date" />
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea [(ngModel)]="maintenanceFormData.notes" name="notes"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit">{{ editingMaintenance ? 'Update' : 'Save' }}</button>
+        <button class="btn btn-cancel" type="button" (click)="closeMaintenanceModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div> -->
+
+<!-- ================= ADD/UPDATE TICKET MODAL ================= -->
+<div *ngIf="showTicketModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>{{ editingTicket ? 'Update Ticket' : 'Add Ticket' }}</h3>
+
+    <form #ticketForm="ngForm" (ngSubmit)="saveTicket()" novalidate>
+
+      <div class="form-group">
+        <label for="ticketTitle">Title</label>
+        <textarea id="ticketTitle" [(ngModel)]="ticketFormData.description" name="description" required
+          #title="ngModel"></textarea>
+        <p *ngIf="ticketForm.submitted && title.invalid" class="error-message">
+          Title is required.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="ticketStatus">Status</label>
+        <select id="ticketStatus" [(ngModel)]="ticketFormData.status" name="status" required #status="ngModel">
+          <!-- Vetëm gjatë krijimit -->
+          <option *ngIf="!editingTicket" value="To Do">To Do</option>
+
+          <!-- Gjatë editimit, të gjitha opsionet -->
+          <ng-container *ngIf="editingTicket">
+            <option value="To Do">To Do</option>
+            <option value="Done">Done</option>
+          </ng-container>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ticketSla">SLA Priority</label>
+        <select id="ticketSla" [(ngModel)]="ticketFormData.sla" name="sla" required #sla="ngModel">
+          <option value="">Select SLA</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ticketResolutionTime">Resolution Time (hours)</label>
+        <input id="ticketResolutionTime" type="number" [(ngModel)]="ticketFormData.resolution_time"
+          name="resolution_time" min="1" required #resolution="ngModel" />
+      </div>
+
+      <!-- Resolution Time (vetëm për update) -->
+      <div class="form-group" *ngIf="editingTicket">
+        <label for="ticketResolvedAt">Resolved at </label>
+        <input id="ticketResolvedAt" type="datetime-local" [(ngModel)]="ticketFormData.resolved_at"
+          name="resolved_at" />
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group">
+        <label for="ticketNotes">Notes</label>
+        <textarea id="ticketNotes" [(ngModel)]="ticketFormData.notes" name="notes"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit">{{ editingTicket ? 'Update' : 'Save' }}</button>
+        <button class="btn btn-cancel" type="button" (click)="closeTicketModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= ADD/UPDATE MAINTENANCE MODAL ================= -->
+<div *ngIf="showMaintenanceModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>{{ editingMaintenance ? 'Update Maintenance' : 'Add Maintenance' }}</h3>
+
+    <form #maintenanceForm="ngForm" (ngSubmit)="saveMaintenance()" novalidate>
+
+      <div class="form-group">
+        <label for="maintenanceNo">Maintenance No</label>
+        <input id="maintenanceNo" type="text" [(ngModel)]="maintenanceFormData.maintenance_no" name="maintenance_no"
+          required #maintenanceNo="ngModel" />
+        <p *ngIf="maintenanceForm.submitted && maintenanceNo.invalid" class="error-message">
+          Maintenance No is required.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="maintenanceName">Name</label>
+        <input id="maintenanceName" type="text" [(ngModel)]="maintenanceFormData.maintenance_name"
+          name="maintenance_name" required #maintenanceName="ngModel" />
+        <p *ngIf="maintenanceForm.submitted && maintenanceName.invalid" class="error-message">
+          Name is required.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="maintenanceStatus">Status</label>
+        <select id="maintenanceStatus" [(ngModel)]="maintenanceFormData.status" name="status" required
+          #status="ngModel">
+          <option value="">Select Status</option>
+          <option value="To Do">To Do</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="maintenanceOverdueDate">Overdue Date</label>
+        <input id="maintenanceOverdueDate" type="datetime-local" [(ngModel)]="maintenanceFormData.overdue_date"
+          name="overdue_date" readonly />
+      </div>
+
+      <div class="form-group">
+        <label for="maintenanceCompletedAt">Completed At</label>
+        <input id="maintenanceCompletedAt" type="datetime-local" [(ngModel)]="maintenanceFormData.maintenance_date"
+          name="maintenance_date" />
+      </div>
+
+      <div class="form-group">
+        <label for="maintenanceNotes">Notes</label>
+        <textarea id="maintenanceNotes" [(ngModel)]="maintenanceFormData.notes" name="notes"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit">{{ editingMaintenance ? 'Update' : 'Save' }}</button>
+        <button class="btn btn-cancel" type="button" (click)="closeMaintenanceModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

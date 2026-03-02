@@ -1,0 +1,12 @@
+<div class="dashboard">
+
+  <app-admin-panel *ngIf="isAdmin()"></app-admin-panel>
+  <app-hr-panel *ngIf="isHr() || isHrManagment()"></app-hr-panel>
+  <app-manager-panel *ngIf="isManager()"></app-manager-panel>
+  <app-employee-panel *ngIf="isEmployee()"></app-employee-panel>
+  <app-coo-panel *ngIf="isCoo()"></app-coo-panel>
+  <app-cfo-panel *ngIf="isCfo()"></app-cfo-panel>
+  <app-general-manager-panel *ngIf="isGeneralManager()"></app-general-manager-panel>
+  <app-country-manager-panel *ngIf="isCountryManager()"></app-country-manager-panel>
+  <app-admmanager-panel *ngIf="isAdmManager()"></app-admmanager-panel>
+</div>

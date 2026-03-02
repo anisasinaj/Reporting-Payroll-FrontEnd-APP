@@ -1,0 +1,66 @@
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="users-container">
+
+  <div class="users-header" style="display: flex; align-items: center; gap: 10px;">
+    <h2 style="flex-grow: 1;">Currencies</h2>
+
+    <button class="btn btn-primary" (click)="exportExcel()">
+      <i class="fas fa-file-excel"></i> Export Excel
+    </button>
+
+    <button class="btn btn-primary" (click)="exportPDF()">
+      <i class="fas fa-file-pdf"></i> Export PDF
+    </button>
+  </div>
+
+  <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+
+  <!-- Search + Pagination -->
+  <div class="table-controls">
+    <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="updatePagination()" />
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <table *ngIf="paginatedCurrencies.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Valute</th>
+        <th>Exchange Rate</th>
+        <th>Date</th>
+        <th>Created At</th>
+        <th>Updated At</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let c of paginatedCurrencies; let i = index">
+        <td>{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+        <td>{{ c.valute }}</td>
+        <td>{{ c.exchange_rate }}</td>
+        <td>{{ c.date | date:'yyyy-MM-dd' }}</td>
+        <td>{{ c.created_at | date:'yyyy-MM-dd HH:mm' }}</td>
+        <td>{{ c.updatedAt | date:'yyyy-MM-dd HH:mm' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="table-controls">
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+  <div *ngIf="paginatedCurrencies.length > 0" class="total-entry">
+    Total Entries: {{ currencies.length }}
+  </div>
+</div>

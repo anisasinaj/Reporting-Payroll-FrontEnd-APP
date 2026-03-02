@@ -1,0 +1,152 @@
+<div class="dashboard-cards">
+
+    <!-- Top bar (User + Logout) -->
+    <!-- <div class="top-bar">
+        <div class="user-panel" *ngIf="username">
+            <div class="avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-info">
+                <div class="user-name">{{ username }}</div>
+            </div>
+        </div>
+
+        <button class="logout-btn" (click)="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </button>
+    </div> -->
+
+
+    <!-- Title -->
+    <h2 class="dashboard-title">
+        {{ role | titlecase }} Dashboard
+    </h2>
+
+    <!-- Cards -->
+    <!-- <div class="cards-grid">
+        <div class="card" *ngFor="let card of cards" (click)="goTo(card.route)">
+            <i [class]="card.icon"></i>
+            <h3>{{ card.title }}</h3>
+        </div>
+    </div> -->
+    <div class="cards-grid">
+        <div class="card" *ngFor="let card of cards" (click)="goTo(card.route)">
+            <span class="card-icon" [class]="card.icon"></span>
+
+            <h3>
+                {{ card.title }}
+
+                <!-- todayISO vetëm për Raporto -->
+                <span *ngIf="card.route === 'bulk-report'" class="report-date">
+                    ({{ todayISO }})
+                </span>
+            </h3>
+
+            <!-- Deadline -->
+            <span *ngIf="card.route === 'bulk-report'" class="countdownreport-box">
+                Deadline:
+                <span class="countdown-text">{{ countdown }}</span>
+            </span>
+
+        </div>
+    </div>
+    <div *ngIf="role !== 'employee'" class="profile-tabs card mt-4">
+
+        <div class="main-tab-header">
+            <div class="main-tab active-main-tab">
+                My Processes
+            </div>
+        </div>
+
+        <div class="tab-header">
+            <div class="tab-item" [class.active-tab]="activeProcessTab === 'controller'"
+                (click)="changeProcessSubTab('controller')">
+
+                Controller
+                <span class="count-badge">{{ controlledProcesses.length }}</span>
+            </div>
+
+            <div class="tab-item" [class.active-tab]="activeProcessTab === 'responsible'"
+                (click)="changeProcessSubTab('responsible')">
+
+                Responsible
+                <span class="count-badge">{{ responsibleProcesses.length }}</span>
+            </div>
+        </div>
+
+        <div class="tab-content">
+
+            <div class="table-controls modern-controls">
+                <input type="text" placeholder="Search by title, description..." [(ngModel)]="searchProcessTerm"
+                    (input)="updateProcessPagination()" />
+
+                <div class="pagination">
+                    <button (click)="goToProcessPage(currentProcessPage - 1)"
+                        [disabled]="currentProcessPage === 1">‹</button>
+                    <span>{{ currentProcessPage }} / {{ totalProcessPages }}</span>
+                    <button (click)="goToProcessPage(currentProcessPage + 1)"
+                        [disabled]="currentProcessPage === totalProcessPages">›</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>%</th>
+                            <th>Completed</th>
+                            <th>Total</th>
+                            <th>Controller</th>
+                            <th>Responsible</th>
+                            <th>Project</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr *ngFor="let process of paginatedProcesses">
+
+                            <td>
+                                <a class="project-link" [routerLink]="['/dashboard/process', process.process_id]">
+                                    {{ process.title || '—' }}
+                                </a>
+                            </td>
+
+                            <td>{{ process.description ?? '-' }}</td>
+
+                            <td>
+                                {{ process.completion_percentage != null
+                                ? (process.completion_percentage + '%')
+                                : '—' }}
+                            </td>
+
+                            <td>{{ process.completed_quantity ?? '—' }} {{ process.measurement_unit || '—' }}</td>
+                            <td>{{ process.total_quantity ?? '—' }} {{ process.measurement_unit || '—' }}</td>
+
+                            <td>{{ process.controller_name ?? '—' }}</td>
+                            <td>{{ process.responsible_name ?? '—' }}</td>
+                            <td>{{ process.project_name ?? '—' }}</td>
+
+                            <td class="text-center">
+                                <ng-container *ngIf="process.link; else noLink">
+                                    <a [href]="process.link" target="_blank" rel="noopener noreferrer">
+                                        <i class="fa-solid fa-file file-icon"></i>
+                                    </a>
+                                </ng-container>
+                                <ng-template #noLink>
+                                    <span class="text-muted">-</span>
+                                </ng-template>
+                            </td>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>

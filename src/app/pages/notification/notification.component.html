@@ -1,0 +1,60 @@
+<div class="users-container">
+
+  <div class="users-header">
+    <h2>My Notifications</h2>
+  </div>
+
+  <!-- SEARCH + PAGINATION -->
+  <div class="table-controls">
+    <input type="text" placeholder="Search by title or description..." [(ngModel)]="searchText"
+      (input)="updatePagination()" />
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-responsive">
+    <table *ngIf="notifications.length > 0" class="table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Created At</th>
+          <th>Status</th>
+          <!-- <th>Action</th> -->
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let notif of paginatedNotifications">
+          <td>{{ notif.title }}</td>
+          <td>{{ notif.description }}</td>
+          <td>{{ notif.created_at | date:'medium' }}</td>
+          <td>
+            <span [ngClass]="notif.is_opened ? 'badge bg-success' : 'badge bg-warning'">
+              {{ notif.is_opened ? 'Read' : 'Unread' }}
+            </span>
+          </td>
+          <!-- <td>
+            <button *ngIf="canDeleteNotification(notif)" class="btn btn-delete" (click)="deleteNotification(notif.id)">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </td> -->
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="notifications.length === 0" class="empty">
+    No notifications found
+  </div>
+
+  <div *ngIf="notifications.length > 0" class="total-entry">
+    Total Notifications: {{ notifications.length }}
+  </div>
+
+</div>

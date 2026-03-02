@@ -1,0 +1,121 @@
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="users-container">
+
+  <div class="users-header" style="display:flex; align-items:center; gap:10px;">
+    <h2 style="flex-grow:1;">Departments</h2>
+
+    <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' " class="btn btn-primary"
+      (click)="showAddModal = true">+ Add Department</button>
+    <button class="btn btn-primary" (click)="exportExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
+    <button class="btn btn-primary" (click)="exportPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+  </div>
+
+  <!-- Search -->
+  <div class="table-controls">
+    <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="updatePagination()" />
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table *ngIf="paginatedDepartments.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Employees</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let d of paginatedDepartments; let i = index">
+        <td>{{ d.name }}</td>
+        <td>{{ d.total_users }}</td>
+        <td>{{ d.description }}</td>
+        <td>
+          <button *ngIf="role === 'administrator' || role === 'hr'" class="btn btn-update" (click)="openEditModal(d)">
+            <i class="fas fa-edit"></i> Update
+          </button>
+          <button *ngIf="role === 'administrator' || role === 'hr'" class="btn btn-delete"
+            (click)="deleteDepartment(d.department_id )">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+          <button class="btn btn-view" [routerLink]="['/dashboard/departmentdettail', d.department_id]"
+            [title]="'View Department'">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Add Modal -->
+  <!-- ================= ADD DEPARTMENT MODAL ================= -->
+  <div *ngIf="showAddModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Add Department</h3>
+
+      <form #addDeptForm="ngForm">
+
+        <div class="form-group">
+          <label for="newDeptName">Name</label>
+          <input id="newDeptName" type="text" [(ngModel)]="newDepartment.name" name="name" required #name="ngModel"
+            class="form-control">
+          <small class="text-danger" *ngIf="name.invalid && name.touched">
+            Name is required
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="newDeptDescription">Description</label>
+          <textarea id="newDeptDescription" [(ngModel)]="newDepartment.description" name="description"
+            class="form-control"></textarea>
+        </div>
+
+        <div class="modal-actions mt-2 d-flex justify-content-end gap-2">
+          <button class="btn btn-primary" (click)="addDepartment()" [disabled]="addDeptForm.invalid">Save</button>
+          <button class="btn btn-secondary" type="button" (click)="showAddModal=false">Close</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EDIT DEPARTMENT MODAL ================= -->
+  <div *ngIf="showEditModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Edit Department</h3>
+
+      <form #editDeptForm="ngForm">
+
+        <div class="form-group">
+          <label for="editDeptName">Name</label>
+          <input id="editDeptName" type="text" [(ngModel)]="editingDepartment.name" name="editName" required
+            #editName="ngModel" class="form-control">
+          <small class="text-danger" *ngIf="editName.invalid && editName.touched">
+            Name is required
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="editDeptDescription">Description</label>
+          <textarea id="editDeptDescription" [(ngModel)]="editingDepartment.description" name="editDescription"
+            class="form-control"></textarea>
+        </div>
+
+        <div class="modal-actions mt-2 d-flex justify-content-end gap-2">
+          <button class="btn btn-primary" (click)="updateDepartment()" [disabled]="editDeptForm.invalid">Update</button>
+          <button class="btn btn-secondary" type="button" (click)="showEditModal=false">Close</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,706 @@
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+<div class="user-details-container">
+  <div class="user-info card">
+    <div class="user-header">
+      <!-- <div>
+        <h2>{{ user?.name }}</h2>
+        <p><strong>Email:</strong> {{ user?.email }}</p>
+        <p><strong>Id Number:</strong> {{ user?.iduser }}</p>
+        <p><strong>Registered At:</strong> {{ user?.tax_registration || '-' }}</p>
+        <p><strong>Salary Type:</strong> {{ user?.salary_type || '-' }}</p>
+        <p><strong>Salary:</strong> {{ user?.salary || '-' }}</p>
+        <p><strong>Currency:</strong> {{ user?.currency || '-' }}</p>
+        <p>
+          <strong>Role:</strong>
+          {{
+          user?.role === 'Employee'
+          ? 'Employee Project Based'
+          : user?.role === 'AdmEmployee'
+          ? 'Employee Permanent'
+          : (user?.role || '-')
+          }}
+        </p>
+        <p *ngIf="user?.subs_name">
+          <strong>Subsidiary:</strong> {{ user.subs_name }}
+        </p>
+        <p><strong>Joined Date:</strong> {{ user?.created_at | date }}</p>
+        <p><strong>Terminated Date:</strong> {{ user?.terminated_at ? (user.terminated_at | date:'medium') : '—' }}</p>
+        <p><strong>Reports to the manager:</strong> {{ user?.manager_name }} ({{ user?.manager_email }})</p>
+      </div> -->
+      <div class="user-card">
+        <div class="user-header">
+          <div class="avatar">
+            {{ user?.name?.charAt(0) }}
+          </div>
+          <div class="user-main-info">
+            <h2>{{ user?.name }}</h2>
+            <span class="role-badge">
+              {{
+              user?.role === 'Employee'
+              ? 'Employee Project Based'
+              : user?.role === 'AdmEmployee'
+              ? 'Employee Permanent'
+              : (user?.role || '-')
+              }}
+            </span>
+          </div>
+        </div>
+
+        <div class="user-details">
+          <div class="detail-item">
+            <span class="label">Email</span>
+            <span class="value">{{ user?.email }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="label">ID Number</span>
+            <span class="value">{{ user?.iduser }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="label">Registered At</span>
+            <span class="value">{{ user?.tax_registration || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Start Date</span>
+            <span class="value">{{ user?.started_date || '-' }}</span>
+          </div>
+
+
+
+          <div class="detail-item">
+            <span class="label">Fundi Periudhes Proves</span>
+            <span class="value">{{ user?.probation_end_date || '-' }}</span>
+          </div>
+
+          <!-- <div class="detail-item">
+            <span class="label">Salary Type</span>
+            <span class="value">{{ user?.salary_type || '-' }}</span>
+          </div> -->
+
+          <div class="detail-item">
+            <span class="label">Salary</span>
+            <span class="value">
+              <!-- {{ user?.salary != null ? (user.salary | number:'1.0-0') + ' ' + user?.currency : '—' }} -->
+              {{
+              user?.salary != null
+              ? (user.salary | number:'1.0-0')
+              + ' ' + user?.currency
+              + ' | ' + user?.salary_type
+              : '—'
+              }}
+            </span>
+          </div>
+          <!-- <div class="detail-item">
+            <span class="label">Transfert Salary Type</span>
+            <span class="value">{{ user?.transfert_salary_type || '-' }}</span>
+          </div> -->
+          <div class="detail-item">
+            <span class="label">Transfert Salary</span>
+            <span class="value">
+              <!-- {{ user?.transfert_salary != null ? (user.transfert_salary | number:'1.0-0') + ' ' +
+              user?.transfert_currency : '—'
+              }} -->
+              {{
+              user?.transfert_salary != null
+              ? (user.transfert_salary | number:'1.0-0')
+              + ' ' + user?.transfert_currency
+              + ' | ' + user?.transfert_salary_type
+              : '—'
+              }}
+            </span>
+          </div>
+          <div class="detail-item" *ngIf="user?.diet">
+            <span class="label">Diet</span>
+            <span class="value">{{ (user.diet | number:'1.0-0') || '' }}</span>
+          </div>
+
+          <div class="detail-item" *ngIf="user?.benefits">
+            <span class="label">Benefits</span>
+            <span class="value">{{ (user.benefits | number:'1.0-0') || '' }}</span>
+          </div>
+
+          <div class="detail-item" *ngIf="user?.subs_name">
+            <span class="label">Subsidiary</span>
+            <span class="value">{{ user.subs_name }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="label">Leave Days Left</span>
+            <span class="value">{{ user?.leave_balance || '-' }}</span>
+          </div>
+          <div *ngIf="role !== 'employee' && role !== 'admemployee'" class="detail-item">
+            <span class="label">Mungesa me arsye:</span>
+            <span class="value">
+              {{ user?.mungese_me_arsye || '—' }}
+            </span>
+          </div>
+          <div *ngIf="role !== 'employee' && role !== 'admemployee'" class="detail-item">
+            <span class="label">Mungesa pa arsye:</span>
+            <span class="value">
+              {{ user?.mungese_pa_arsye || '—' }}
+            </span>
+          </div>
+          <div *ngIf="role !== 'employee' && role !== 'admemployee'" class="detail-item">
+            <span class="label">Dite me raport mjekesor:</span>
+            <span class="value">
+              {{ user?.dite_me_raport_mjekesor || '—' }}
+            </span>
+          </div>
+          <div *ngIf="user?.terminated_at" class="detail-item">
+            <span class="label">Terminated Date</span>
+            <span class="value">
+              {{ user?.terminated_at ? (user.terminated_at | date:'mediumDate') : '—' }}
+            </span>
+          </div>
+
+          <div class="detail-item full">
+            <span class="label">Reports To</span>
+            <span class="value">
+              {{ user?.manager_name || '-' }}
+              <small *ngIf="user?.manager_email">
+                ({{ user?.manager_email }})
+              </small>
+            </span>
+          </div>
+
+          <!-- Shto Diet dhe Benefits -->
+
+        </div>
+      </div>
+
+
+
+
+      <!-- Butoni për gjenerimin e raportit (administrator & manager) -->
+      <div class="user-actions"
+        *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo'">
+        <button class="btn btn-primary" (click)="openGenerateModal(user.user_id)">
+          <i class="fas fa-file-alt"></i> Generate Monthly Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela e raporteve -->
+  <div class="report-tabs card mt-4">
+    <div class="tab-header">
+      <div class="tab-item" [class.active-tab]="activeTab === 'daily'" (click)="activeTab = 'daily'">
+        Daily Reports
+      </div>
+      <div class="tab-item" [class.active-tab]="activeTab === 'processes'" (click)="activeTab = 'processes'">
+        Processes <span class="total-count"></span>
+      </div>
+      <!-- <div *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo'"
+        class="tab-item" [class.active-tab]="activeTab === 'monthly'" (click)="activeTab = 'monthly'">
+        Monthly Reports
+      </div> -->
+    </div>
+
+
+
+    <div class="tab-content">
+      <div class="table-responsive">
+        <!-- DAILY REPORTS -->
+        <div *ngIf="activeTab === 'daily'">
+          <h3>Daily Reports</h3>
+          <div class="table-controls">
+            <input type="text" placeholder="Search daily reports..." [(ngModel)]="searchDailyTerm"
+              (input)="updateDailyPagination()" />
+            <div class="pagination">
+              <button (click)="goToDailyPage(currentDailyPage - 1)" [disabled]="currentDailyPage === 1">Prev</button>
+              <span>Page {{currentDailyPage}} of {{totalDailyPages}}</span>
+              <button (click)="goToDailyPage(currentDailyPage + 1)"
+                [disabled]="currentDailyPage === totalDailyPages">Next</button>
+            </div>
+          </div>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Month</th>
+                <th>Total Monthly Salary</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let month of availableMonths; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ month.month_label }}</td>
+                <td>{{ month.total_monthly_salary | number:'1.0-0'}}</td>
+                <td>
+                  <button class="btn btn-primary btn-sm" (click)="viewMonthlyReportsDetail(month.month_label)">
+                    View
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- <table class="table">
+            <thead>
+              <tr>
+                <th>Report Date</th>
+                <th>Daily Salary (EUR)</th>
+                <th>Exchange Rate</th>
+                <th>Daily Salary (ALL)</th>
+                <th>Project</th>
+                <th>Employee</th>
+                <th>Manager</th>
+                <th>Description</th>
+                <th>Work Process</th>
+                <th>Volume</th>
+                <th>Generated By</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let report of paginatedDailyReports">
+                 <td>{{ report.report_date ?? '—' }}</td>
+                <td>{{ report?.daily_net_salary_eur || '—' }}</td>
+                <td>{{ report?.exchange_rate || '—' }}</td>
+                <td>{{ report?.daily_net_salary | number:'1.0-0' }}</td>
+                <td>{{ report.project?.name || '—' }}</td>
+                <td>{{ report.employee?.name || '—' }}</td>
+                <td>{{ report.manager?.name || '—' }}</td>
+                <td style="
+                        max-width: 200px;
+                        white-space: normal;
+                        word-wrap: break-word;
+                        overflow-wrap: break-word;
+                        font-size: 13px;
+                    ">
+                    {{ report.description || '—' }}
+                </td>
+                <td>{{ report.work_process || '—' }}</td>
+                
+                <td>{{ report.volume ?? '—' }}</td>
+                <td>{{ report?.manager?.name || '—' }}</td>
+
+                <td>
+                  <button class="btn btn-update " (click)="editReport(report.report_id)"
+                    [disabled]="report.is_closed || role !== 'manager'"
+                    [ngClass]="{ 'disabled-btn': report.is_closed || role !== 'manager' }" [title]="report.is_closed 
+           ? 'You can no longer edit the report' 
+           : (role !== 'manager' ? 'Only the manager can Edit this Report' : '')">
+                    <i class="fas fa-edit"></i> Update
+                  </button>
+
+                  <button class="btn btn-delete" (click)="deleteReport(report.report_id)"
+                    [disabled]="report.is_closed || role !== 'manager'"
+                    [ngClass]="{ 'disabled-btn': report.is_closed || role !== 'manager' }" [title]="report.is_closed 
+           ? 'You can no longer edit the report' 
+           : (role !== 'manager' ? 'Only the manager can Edit this Report' : '')">
+                    <i class="fas fa-trash"></i> Delete
+                  </button>
+
+                </td>
+              </tr>
+
+              <tr *ngIf="dailyReports.length === 0">
+                <td colspan="9" class="text-center">No daily reports available.</td>
+              </tr>
+
+            </tbody>
+          </table> -->
+          <!-- <div class="table-controls">
+          <div class="pagination">
+            <button (click)="goToDailyPage(currentDailyPage - 1)" [disabled]="currentDailyPage === 1">Prev</button>
+            <span>Page {{currentDailyPage}} of {{totalDailyPages}}</span>
+            <button (click)="goToDailyPage(currentDailyPage + 1)"
+              [disabled]="currentDailyPage === totalDailyPages">Next</button>
+          </div>
+        </div>
+        <div *ngIf="dailyReports.length > 0" class="total-entry">
+          Total Daily Reports: {{ dailyReports.length }}
+        </div> -->
+          <div class="table-controls"
+            style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <!-- Pagination -->
+            <div class="pagination">
+              <button (click)="goToDailyPage(currentDailyPage - 1)" [disabled]="currentDailyPage === 1">Prev</button>
+              <span>Page {{currentDailyPage}} of {{totalDailyPages}}</span>
+              <button (click)="goToDailyPage(currentDailyPage + 1)"
+                [disabled]="currentDailyPage === totalDailyPages">Next</button>
+            </div>
+
+            <!-- Total -->
+            <div class="total-entry">
+              Total Daily Reports: {{ dailyReports.length }}
+            </div>
+          </div>
+        </div>
+        <!-- MONTHLY REPORTS -->
+        <!-- <div *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo'">
+          <div *ngIf="activeTab === 'monthly'">
+            <h3>Monthly Reports</h3>
+            <div class="table-controls">
+              <input type="text" placeholder="Search ..." [(ngModel)]="searchMonthlyTerm"
+                (input)="updateMonthlyPagination()" />
+              <div class="pagination">
+                <button (click)="goToMonthlyPage(currentMonthlyPage - 1)"
+                  [disabled]="currentMonthlyPage === 1">Prev</button>
+                <span>Page {{currentMonthlyPage}} of {{totalMonthlyPages}}</span>
+                <button (click)="goToMonthlyPage(currentMonthlyPage + 1)"
+                  [disabled]="currentMonthlyPage === totalMonthlyPages">Next</button>
+              </div>
+            </div>
+
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Employee Name</th>
+                  <th>Month</th>
+                  <th>Year</th>
+                  <th>Total Volume</th>
+                  <th>Total Monthly Salary</th>
+                  <th>Created At</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let monthlyReport of paginatedMonthlyReports">
+                  <td>{{ monthlyReport?.employee.name || '—' }}</td>
+                  <td>{{ monthlyReport?.month || '—' }}</td>
+                  <td>{{ monthlyReport?.year || '—' }}</td>
+                  <td>{{ monthlyReport?.total_volume || '—' }}</td>
+                  <td>{{ monthlyReport?.total_daily_salary | number:'1.0-0' }}</td>
+                  <td>{{ monthlyReport?.created_at ? (monthlyReport.created_at | date:'medium') : '—' }}</td>
+                  <td>
+                    <button class="btn btn-view" (click)="viewReport(monthlyReport.monthly_report_id)">
+                      <i class="fas fa-eye"></i> View
+                    </button>
+                    <button class="btn btn-view" (click)="exportMonthlyReportExcel(monthlyReport.monthly_report_id)">
+                      <i class="fas fa-file-excel"></i> Export to Excel
+                    </button>
+                    <button class="btn btn-view" (click)="exportMonthlyReportPDF(monthlyReport.monthly_report_id)">
+                      <i class="fas fa-file-pdf"></i> Export to PDF
+                    </button>
+                  </td>
+                </tr>
+
+                <tr *ngIf="monthlyReports.length === 0">
+                  <td colspan="9" class="text-center">No monthly reports found for this employee.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="table-controls"
+              style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+              <div class="pagination">
+                <button (click)="goToMonthlyPage(currentMonthlyPage - 1)"
+                  [disabled]="currentMonthlyPage === 1">Prev</button>
+                <span>Page {{currentMonthlyPage}} of {{totalMonthlyPages}}</span>
+                <button (click)="goToMonthlyPage(currentMonthlyPage + 1)"
+                  [disabled]="currentMonthlyPage === totalMonthlyPages">Next</button>
+              </div>
+
+              <div class="total-entry">
+                Total Monthly Reports: {{ monthlyReports.length }}
+              </div>
+            </div>
+          </div>
+        </div> -->
+        <!-- TAB CONTENT -->
+        <div class="tab-content">
+
+          <!-- DAILY REPORTS -->
+          <div *ngIf="activeTab === 'daily'">
+            <!-- your daily reports content here -->
+          </div>
+
+          <!-- PROCESSES -->
+          <div *ngIf="activeTab === 'processes'">
+            <div class="card">
+
+              <!-- SUB-TABS -->
+              <div class="sub-tab-header">
+                <div class="sub-tab-item" [class.active-sub-tab]="activeProcessTab === 'controller'"
+                  (click)="changeProcessSubTab('controller')">
+                  Controller ({{ controlledProcesses.length }})
+                </div>
+                <div class="sub-tab-item" [class.active-sub-tab]="activeProcessTab === 'responsible'"
+                  (click)="changeProcessSubTab('responsible')">
+                  Responsible ({{ responsibleProcesses.length }})
+                </div>
+              </div>
+
+              <!-- PROCESS TABLES -->
+              <div class="table-controls">
+                <input type="text" placeholder="Search processes..." [(ngModel)]="searchProcessTerm"
+                  (input)="updateProcessPagination()" />
+                <div class="pagination">
+                  <button (click)="goToProcessPage(currentProcessPage - 1)"
+                    [disabled]="currentProcessPage === 1">Prev</button>
+                  <span>Page {{currentProcessPage}} of {{totalProcessPages}}</span>
+                  <button (click)="goToProcessPage(currentProcessPage + 1)"
+                    [disabled]="currentProcessPage === totalProcessPages">Next</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Description</th>
+                      <th>Total Quantity</th>
+                      <th>Completed Quantity</th>
+                      <th>Completed Percentage</th>
+                      <th>Measurment Unit</th>
+                      <th>Category</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let process of paginatedProcesses; let i = index">
+                      <td>{{ process.title ?? '-'}}</td>
+                      <td>{{ process.description ?? '-'}}</td>
+                      <td>{{ process.total_quantity ?? '-'}}</td>
+                      <td>{{ process.completed_quantity ?? '-'}}</td>
+                      <td>{{ process.completion_percentage ?? '-'}} %</td>
+                      <td>{{ process.measurement_unit ?? '-'}}</td>
+                      <td>{{ process.Category.category_name ?? '-'}}</td>
+                      <td>
+                        <button class="btn btn-info btn-sm" (click)="viewProcess(process.process_id)">
+                          <i class="fas fa-eye"></i> View
+                        </button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="paginatedProcesses.length === 0">
+                      <td colspan="5" class="text-center">No processes found.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- PAGINATION BOTTOM -->
+              <div class="table-controls"
+                style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                <div class="pagination">
+                  <button (click)="goToProcessPage(currentProcessPage - 1)"
+                    [disabled]="currentProcessPage === 1">Prev</button>
+                  <span>Page {{currentProcessPage}} of {{totalProcessPages}}</span>
+                  <button (click)="goToProcessPage(currentProcessPage + 1)"
+                    [disabled]="currentProcessPage === totalProcessPages">Next</button>
+                </div>
+                <div class="total-entry">
+                  Total: {{ activeProcessTab === 'controller' ? controlledProcesses.length : responsibleProcesses.length
+                  }}
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+
+      <div *ngIf="showEditModal" class="modal-backdrop">
+        <div class="modal">
+          <h3>Edit Report</h3>
+
+          <!-- Attendance Status -->
+          <div class="form-group">
+            <label for="edit_status">Attendance Status</label>
+            <select id="edit_status" [(ngModel)]="editingReport.status" name="edit_status"
+              (change)="onEditStatusChange()" required>
+              <option value="Prezent">Prezent</option>
+              <option value="Prezent Pa Diet">Prezent Pa Diet</option>
+              <option value="Prezent Pa Fjetje">Prezent Pa Fjetje</option>
+              <option value="Leje">Leje</option>
+              <option value="Raport">Raport Mjeksor</option>
+              <option value="Raport Mjeksor Pa Pagese">Raport Mjeksor Pa Pagese</option>
+              <option value="Mungese pa arsye">Mungese pa arsye</option>
+              <option value="Mungese me arsye">Mungese me arsye</option>
+              <option value="Dite Pushimi">Dite Pushimi Pa Transferte</option>
+            </select>
+          </div>
+
+          <!-- Volume -->
+          <div class="form-group">
+            <label for="volume">Volume</label>
+            <input type="number" id="volume" [(ngModel)]="editingReport.volume" name="volume" required
+              #volumeModel="ngModel" [ngClass]="{ 'is-invalid': volumeModel.invalid && volumeModel.touched }" />
+            <small class="text-danger" *ngIf="volumeModel.invalid && volumeModel.touched">
+              Volume is required
+            </small>
+          </div>
+
+          <!-- Working Hours -->
+          <div class="form-group">
+            <label for="working_hours">Working Hours</label>
+            <input type="number" id="working_hours" step="0.25" min="0" max="24"
+              [(ngModel)]="editingReport.working_hours" name="edit_working_hours" (input)="onEditWorkingHoursChange()"
+              [readonly]="editingReport.status !== 'Prezent'&& editingReport.status !== 'Prezent Pa Diet'
+            && editingReport.status !== 'Prezent Pa Fjetje'" required />
+          </div>
+          <div *ngIf="editingReport.errorMessage" class="text-danger mt-1">
+            {{ editingReport.errorMessage }}
+          </div>
+
+          <!-- Daily Net ALL -->
+          <div class="form-group">
+            <label for="daily_net_all">Daily Net (ALL)</label>
+            <input type="number" id="daily_net_all" [value]="editingReport.daily_net_salary" readonly />
+          </div>
+
+          <!-- Daily Net EUR -->
+          <div class="form-group" *ngIf="editingReport.salary_currency === 'EUR'">
+            <label for="daily_net_eur">Daily Net (EUR)</label>
+            <input type="number" id="daily_net_eur" [value]="editingReport.daily_net_salary_eur" readonly />
+          </div>
+
+          <!-- Exchange Rate -->
+          <div class="form-group" *ngIf="editingReport.salary_currency === 'EUR'">
+            <label for="exchange_rate">Exchange Rate</label>
+            <input type="number" id="exchange_rate" [value]="editingReport.exchange_rate" readonly />
+          </div>
+
+          <!-- Currency -->
+          <div class="form-group">
+            <label for="currency">Currency</label>
+            <input type="text" id="currency" [value]="editingReport.salary_currency" readonly />
+          </div>
+
+          <!-- Notes -->
+          <div class="form-group">
+            <label for="description">Notes</label>
+            <textarea id="description" [(ngModel)]="editingReport.description" name="description"></textarea>
+          </div>
+
+          <!-- Work Process -->
+          <!-- <div class="form-group">
+            <label for="work_process">Work Process</label>
+            <textarea id="work_process" [(ngModel)]="editingReport.work_process" name="work_process" required
+              #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }"></textarea>
+            <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+              Work process is required
+            </small>
+          </div> -->
+
+          <!-- <div class="form-group">
+          <label for="work_process">Work Process</label>
+
+          <ng-container *ngIf="editingReport.project_id === null; else selectOrReadonly">
+            <textarea id="work_process" [(ngModel)]="editingReport.work_process" name="work_process" required
+              #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }" class="form-control">
+    </textarea>
+            <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+              Work process is required
+            </small>
+          </ng-container>
+
+          <ng-template #selectOrReadonly>
+            <ng-container *ngIf="isPrezentStatus(); else readonlyEditProcess">
+              <select [(ngModel)]="editingReport.selectedProcess" (ngModelChange)="onEditProcessSelect()" name="edit_wp"
+                required #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }" class="form-control">
+                <option value="" disabled>Select Work Process</option>
+
+                <ng-container *ngFor="let category of categoriesWithProcesses">
+                  <optgroup [label]="category.category_name" *ngIf="category.processes?.length > 0">
+                    <option *ngFor="let process of category.processes" [ngValue]="process">
+                      {{ process.title }}
+                    </option>
+                  </optgroup>
+                </ng-container>
+              </select>
+
+              <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+                Work process is required
+              </small>
+            </ng-container>
+
+            <ng-template #readonlyEditProcess>
+              <input type="text" class="form-control" [(ngModel)]="editingReport.work_process" name="edit_wp_readonly"
+                readonly />
+            </ng-template>
+          </ng-template>
+        </div> -->
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <ng-container *ngIf="isPrezentStatus(); else readonlyCategory">
+              <select [(ngModel)]="editingReport.selectedCategory" (ngModelChange)="onEditCategorySelect()"
+                name="edit_category" class="form-control">
+                <option value="">Select Category</option>
+                <option *ngFor="let category of categoriesWithProcesses" [ngValue]="category">
+                  {{ category.category_name }} ({{ category.processes?.length || 0 }})
+                </option>
+              </select>
+            </ng-container>
+
+            <ng-template #readonlyCategory>
+              <input type="text" class="form-control" [value]="editingReport.selectedCategory?.category_name"
+                readonly />
+            </ng-template>
+          </div>
+
+          <!-- WORK PROCESS -->
+          <div class="form-group">
+            <label for="work_process">Work Process</label>
+
+            <ng-container *ngIf="isPrezentStatus(); else readonlyEditProcess">
+              <select [(ngModel)]="editingReport.selectedProcess" (ngModelChange)="onEditProcessSelect()" name="edit_wp"
+                required #wp="ngModel" [ngClass]="{ 'is-invalid': wp.invalid && wp.touched }" class="form-control">
+                <option value="">Select Work Process</option>
+                <option *ngFor="let process of editingReport.availableProcesses" [ngValue]="process">
+                  {{ process.title }}
+                </option>
+              </select>
+              <small class="text-danger" *ngIf="wp.invalid && wp.touched">
+                Work process is required
+              </small>
+            </ng-container>
+
+            <ng-template #readonlyEditProcess>
+              <input type="text" class="form-control" [(ngModel)]="editingReport.work_process" name="edit_wp_readonly"
+                readonly />
+            </ng-template>
+          </div>
+
+          <!-- Report Status -->
+          <div class="form-group" *ngIf="isAdminOrHr()">
+            <label for="is_closed">Report Status</label>
+            <select id="is_closed" [(ngModel)]="editingReport.is_closed" name="is_closed" required>
+              <option [ngValue]="true">Close Report</option>
+              <option [ngValue]="false">Open Report</option>
+            </select>
+          </div>
+
+          <!-- Actions -->
+          <div class="modal-actions">
+            <button class="btn btn-primary" (click)="saveEditedReport()">Save</button>
+            <button class="btn btn-cancel" (click)="showEditModal = false">Cancel</button>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- Modal -->
+      <div *ngIf="showGenerateModal" class="modal-backdrop">
+        <div class="modal">
+          <h3>Generate Monthly Report</h3>
+          <div class="form-group">
+            <label for="month">Month</label>
+            <select id="month" [(ngModel)]="selectedMonth">
+              <option *ngFor="let m of months" [value]="m.value">{{ m.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="year">Year</label>
+            <input type="number" id="year" [(ngModel)]="selectedYear" min="2000" max="2100">
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-primary" (click)="generateMonthlyReport()">Generate</button>
+            <button class="btn btn-cancel" (click)="closeGenerateModal()">Cancel</button>
+          </div>
+        </div>
+      </div>

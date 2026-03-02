@@ -1,0 +1,10 @@
+
+
+{
+    "/documents": {
+      "target": "https://app.vegagroup.al",
+      "secure": false,
+      "changeOrigin": true,
+      "logLevel": "debug"
+    }
+  }

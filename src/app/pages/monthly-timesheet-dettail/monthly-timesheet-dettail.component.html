@@ -1,0 +1,98 @@
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+<div class="monthly-timesheet-detail-container" *ngIf="selectedMonth">
+  <div>
+    <h2>Monthly Timesheet: {{ selectedMonth }}</h2>
+    <!-- <button class="btn btn-primary" (click)="exportToExcel()"><i class="fas fa-file-excel"></i>Export to Excel</button>
+  <button class="btn btn-primary" (click)="exportToPDF()"> <i class="fas fa-file-pdf"></i>Export to PDF</button> -->
+    <div class="actions">
+      <button class="btn btn-primary" (click)="exportToExcel()">
+        <i class="fas fa-file-excel"></i> Export to Excel
+      </button>
+
+      <button class="btn btn-primary" (click)="exportToPDF()">
+        <i class="fas fa-file-pdf"></i> Export to PDF
+      </button>
+    </div>
+  </div>
+  <table class="table table-striped table-bordered monthly-timesheet-table">
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th *ngFor="let day of daysInMonth">{{ day }}</th>
+        <th>Total</th>
+        <!-- <th>Terminated At</th> -->
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let emp of monthlyReports">
+        <td [ngClass]="{'terminated': emp.employee?.terminated}">
+          {{ emp.employee?.name }}
+        </td>
+
+        <!-- <td *ngFor="let net of emp.dailyNetArray" [ngClass]="{'no-report': net === 0 || net === null}">
+          {{ net || '-' }}
+        </td> -->
+        <!-- <td *ngFor="let net of emp.dailyNetArray" [ngClass]="{'no-report': net === null}">
+          {{ net === null ? '-' : net }}
+        </td> -->
+        <!-- <td *ngFor="let day of daysInMonth" [ngClass]="{'no-report': emp.dailyNetArray[day - 1] === null}">
+
+          <span *ngIf="isTerminationDay(emp.employee?.terminated_at, day)">
+            TM
+          </span>
+
+          <span *ngIf="!isTerminationDay(emp.employee?.terminated_at, day)">
+            {{ emp.dailyNetArray[day - 1] === null ? '-' : emp.dailyNetArray[day - 1] }}
+          </span>
+        </td> -->
+        <td *ngFor="let day of daysInMonth; let idx = index" [ngClass]="{
+      'termination': isTerminationDay(emp.employee?.terminated_at, day, currentMonth, currentYear),
+      'after-termination': isAfterTerminationDay(emp.employee?.terminated_at, day, currentMonth, currentYear),
+      'no-report': emp.dailyNetArray[idx]?.net === null &&
+                   !isAfterTerminationDay(emp.employee?.terminated_at, day, currentMonth, currentYear)
+    }">
+
+          <!-- DITA E TERMINIMIT -->
+          <ng-container
+            *ngIf="isTerminationDay(emp.employee?.terminated_at, day, currentMonth, currentYear); else otherDays">
+
+            <span *ngIf="emp.dailyNetArray[idx]?.net !== null">
+              {{ emp.dailyNetArray[idx]?.net }} / TM
+            </span>
+
+            <span *ngIf="emp.dailyNetArray[idx]?.net === null">
+              TM
+            </span>
+
+          </ng-container>
+
+          <!-- TË TJERAT -->
+          <ng-template #otherDays>
+
+            <!-- Ditët pas terminimit -->
+            <span *ngIf="isAfterTerminationDay(emp.employee?.terminated_at, day, currentMonth, currentYear)">
+            </span>
+
+            <!-- Ditët para terminimit -->
+            <span *ngIf="!isAfterTerminationDay(emp.employee?.terminated_at, day, currentMonth, currentYear)">
+             
+              {{ emp.dailyNetArray[idx]?.net === null ? '-' : (emp.dailyNetArray[idx]?.net | number:'1.0-0') }}
+
+
+            </span>
+
+          </ng-template>
+
+        </td>
+
+
+        <td>{{ getTotal(emp.dailyNetArray) | number:'1.0-0' }}</td>
+        <!-- <td>{{ (emp.employee.terminated_at | date:'medium')|| '-'}}</td> -->
+
+      </tr>
+    </tbody>
+  </table>
+</div>

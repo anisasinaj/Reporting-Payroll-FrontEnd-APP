@@ -1,0 +1,89 @@
+<!-- <div class="nav-buttons">
+    <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+    <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="daily-reports-container">
+    <!-- <h2>Daily Reports</h2> -->
+    <div class="report-header">
+        <h2>Daily Reports</h2>
+    </div>
+
+    <!-- Pagination controls -->
+    <div class="table-controls"
+        style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+        <div class="pagination">
+            <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+            <span>Page {{ currentPage }} of {{ totalPages }}</span>
+            <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+        </div>
+
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Report Date</th>
+                <th>Total Daily Salary</th>
+                <th *ngIf="role === 'administrator' || role === 'hr' || role === 'coo'">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let date of paginatedReportDates; let i = index">
+                <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                <td>{{ date.report_date }}</td>
+                <td *ngIf="role === 'administrator' || role === 'hr' || role === 'coo'">{{ date.total_daily_salary |
+                    number:'1.0-0' }}</td>
+                <td>
+                    <!-- <button class="btn btn-primary btn-sm" (click)="viewReports(date.report_date)">
+                    View
+                </button> -->
+                    <button *ngIf="date.total_daily_salary !== null" class="btn btn-primary btn-sm"
+                        (click)="viewReports(date.report_date)">
+                        View
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination controls -->
+    <div class="table-controls"
+        style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+        <div class="pagination">
+            <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+            <span>Page {{ currentPage }} of {{ totalPages }}</span>
+            <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+        </div>
+
+    </div>
+    <div *ngIf="reportsForSelectedDate.length > 0" class="mt-4">
+        <h4>Reports for {{ selectedDate }}</h4>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Manager</th>
+                    <th>Project</th>
+                    <th>Volume</th>
+                    <th>Daily Net Salary (€)</th>
+                    <th>Work Process</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let r of reportsForSelectedDate">
+                    <td>{{ r.employee?.name }}</td>
+                    <td>{{ r.manager?.name }}</td>
+                    <td>{{ r.project?.name }}</td>
+                    <td>{{ r.volume }}</td>
+                    <td>{{ r.daily_net_salary | number:'1.0-0'}}</td>
+                    <td>{{ r.work_process }}</td>
+                    <td>{{ r.description }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

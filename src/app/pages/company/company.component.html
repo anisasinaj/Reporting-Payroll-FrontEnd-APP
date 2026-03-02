@@ -1,0 +1,619 @@
+<!-- <div class="users-container">
+
+  <div class="users-header" style="display:flex; align-items:center; gap:10px;">
+    <h2 style="flex-grow:1;">Companies</h2>
+
+    <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' " class="btn btn-primary" (click)="showAddModal = true">+ Add Company</button>
+
+    <button class="btn btn-primary" (click)="exportExcel()">
+      <i class="fas fa-file-excel"></i> Export Excel
+    </button>
+
+    <button class="btn btn-primary" (click)="exportPDF()">
+      <i class="fas fa-file-pdf"></i> Export PDF
+    </button>
+  </div>
+
+  <div class="table-controls">
+    <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="updatePagination()" />
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <table *ngIf="paginatedCompanies.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>Nipt</th>
+        <th>Name</th>
+        <th>Employees</th>
+        <th>Projects</th>
+        <th>Contracts</th>
+        <th>Description</th>
+        <th>Address</th>
+        <th>City</th>
+        <th>Country</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let c of paginatedCompanies; let i = index">
+        <td>{{ c.nipt || '-' }}</td>
+        <td>{{ c.name || '-'}}</td>
+        <td>{{ c.total_users || '-'}}</td>
+        <td>{{ c.total_projects || '-'}}</td>
+        <td>{{ c.total_contracts || '-'}}</td>
+        <td>{{ c.description || '-'}}</td>
+        <td>{{ c.address || '-'}}</td>
+        <td>{{ c.city || '-'}}</td>
+        <td>{{ c.country || '-'}}</td>
+        <td>
+          <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'
+" class="btn btn-update"
+            (click)="openEditModal(c)">
+            <i class="fas fa-edit"></i> Update
+          </button>
+          <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'
+" class="btn btn-delete"
+            (click)="deleteCompany(c.company_id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+          <button class="btn btn-view" [routerLink]="['/dashboard/companydettail', c.company_id]"
+            [title]="'View Company'">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="showAddModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Add Company</h3>
+
+      <label>Nipt</label>
+      <input [(ngModel)]="newCompany.nipt" class="form-control">
+
+      <label>Name</label>
+      <input [(ngModel)]="newCompany.name" class="form-control">
+
+      <label>Description</label>
+      <textarea [(ngModel)]="newCompany.description" class="form-control"></textarea>
+
+      <label>Address</label>
+      <input [(ngModel)]="newCompany.address" class="form-control">
+
+      <label>City</label>
+      <input [(ngModel)]="newCompany.city" class="form-control">
+
+      <label>Country</label>
+      <input [(ngModel)]="newCompany.country" class="form-control">
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="addCompany()">Save</button>
+        <button class="btn btn-primary" (click)="showAddModal=false">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div *ngIf="showEditModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Edit Company</h3>
+
+      <label>Nipt</label>
+      <input [(ngModel)]="editingCompany.nipt" class="form-control">
+
+      <label>Name</label>
+      <input [(ngModel)]="editingCompany.name" class="form-control">
+
+      <label>Description</label>
+      <textarea [(ngModel)]="editingCompany.description" class="form-control"></textarea>
+
+      <label>Address</label>
+      <input [(ngModel)]="editingCompany.address" class="form-control">
+
+      <label>City</label>
+      <input [(ngModel)]="editingCompany.city" class="form-control">
+
+      <label>Country</label>
+      <input [(ngModel)]="editingCompany.country" class="form-control">
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" (click)="updateCompany()">Update</button>
+        <button class="btn btn-primary" (click)="showEditModal=false">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+</div> -->
+
+<!-- <div class="vega-group-info card mt-4 p-3">
+  <h2>Vega Group</h2>
+  <p>Ne jemi VEGA GROUP, kompani lider në fushën e energjisë së rinovueshme.</p>
+  <p><strong>Nipt:</strong> M31830023A</p>
+  <p><strong>Address:</strong> Rruga “Ndre Mjeda” Objekti Ara</p>
+  <p><strong>City:</strong> Tirane</p>
+  <p><strong>Country:</strong> Albania</p>
+  <p><strong>Total Employees:</strong> {{ totalUsers || '—' }}</p>
+  <p><strong>Total Project Staff:</strong> {{ totalProjectStaff }}</p>
+  <p><strong>Total Permanent Staff:</strong> {{ totalPermanentStaff }}</p>
+  <p><strong>Total Projects:</strong> {{ totalProjects || '—' }}</p>
+  <p><strong>Total Active Projects:</strong> {{ totalActiveProjects || '—' }}</p>
+  <p><strong>Total Completed Projects:</strong> {{ totalCompletedProjects || '—' }}</p>
+  <p><strong>Total Contracts:</strong> {{ totalContracts || '—' }}</p>
+</div> -->
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="vega-group-info card mt-4 p-4 shadow-sm">
+  <h2 class="mb-3">Vega Group</h2>
+  <p>Ne jemi <strong>VEGA GROUP</strong>, kompani lider në fushën e energjisë së rinovueshme.</p>
+
+  <div class="company-details mt-4 mb-4">
+    <p><strong>NIPT:</strong> M31830023A</p>
+    <p><strong>Address:</strong> Rruga “Ndre Mjeda” Objekti Ara</p>
+    <p><strong>City:</strong> Tirane</p>
+    <p><strong>Country:</strong> Albania</p>
+  </div>
+
+  <div class="row stats-section mt-4">
+    <!-- Employees -->
+    <div class="col-md-6 mb-3">
+      <div class="stat-card p-3 border rounded text-center bg-light">
+        <h5>Total Employees</h5>
+        <p class="fs-4">{{ totalUsers || '—' }}</p>
+        <small>Permanent Staff: {{ totalPermanentStaff || '—' }} | Project Staff: {{ totalProjectStaff || '—' }}</small>
+      </div>
+    </div>
+
+    <!-- Projects Card -->
+    <div class="col-md-6 mb-3">
+      <div class="stat-card p-3 border rounded text-center bg-light">
+        <h5>Total Projects</h5>
+
+        <p class="fs-4">
+          {{ totalProjects || '—' }}
+        </p>
+
+        <small>
+          Ongoing: {{ totalOngoingProjects || '—' }} |
+          Closed: {{ totalClosedProjects || '—' }} |
+          Accepted: {{ totalAcceptedProjects || '—' }} |
+          Pending: {{ totalPendingProjects || '—' }}
+        </small>
+      </div>
+    </div>
+
+    <!-- Contracts -->
+    <div class="col-md-12 mb-3">
+      <div class="stat-card p-3 border rounded text-center bg-light">
+        <h5>Total Operation & Maintenance</h5>
+        <p class="fs-4">{{ totalContracts || '—' }}</p>
+        <small>
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Vega Tabs -->
+<div class="report-tabs card mt-4">
+  <div class="tab-header">
+
+    <div class="tab-item" [class.active-tab]="activeTab==='companies'" (click)="activeTab='companies'">
+      Companies <span class="total-count">({{ paginatedCompanies.length || 0 }})</span>
+    </div>
+    <div class="tab-item" [class.active-tab]="activeTab==='departments'" (click)="activeTab='departments'">
+      Permanent Staff <span class="total-count">({{ totalDepartmentStaff || '-'}})</span>
+    </div>
+
+  </div>
+
+  <div class="tab-content">
+    <!-- Companies Tab -->
+    <div *ngIf="activeTab==='companies'">
+      <div class="card mt-2 p-3">
+        <div class="table-header d-flex align-items-center justify-content-between mb-2">
+          <h3 class="m-0 flex-shrink-0">Companies</h3>
+          <div class="right-side d-flex align-items-center" style="flex-direction: row-reverse; margin-bottom: 10px;">
+
+            <button class="btn btn-primary" (click)="exportCompanyPDF()">
+              <i class="fas fa-file-pdf"></i> Export PDF
+            </button>
+            <button class="btn btn-primary me-1" (click)="exportCompanyExcel()">
+              <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+            <button *ngIf="role==='administrator'||role==='hr'||role==='hrmanagement'" class="btn btn-primary me-1"
+              (click)="showAddCompanyModal=true">
+              + Add Company
+            </button>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="table-controls mb-2">
+          <input type="text" placeholder="Search..." [(ngModel)]="companySearchText" (input)="updateCompanyPagination()"
+            class="form-control" />
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Nipt</th>
+                  <th>Name</th>
+                  <th>All Employees</th>
+                  <th>Permanent Staff</th>
+                  <th>Project Staff</th>
+                  <th>Projects</th>
+                  <th>Operation & Maintenance</th>
+                  <th>Subsidiaries</th>
+                  <th>Description</th>
+                  <th>Address</th>
+                  <th>City</th>
+                  <th>Country</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of paginatedCompanies">
+                  <td>{{ c.nipt || '-' }}</td>
+                  <td>{{ c.name || '-'}}</td>
+                  <td>{{ c.total_users || '-'}}</td>
+                  <td>{{ c.total_permanent_staff || '-'}}</td>
+                  <td>{{ c.total_project_staff || '-'}}</td>
+                  <td>{{ c.total_projects || '-'}}</td>
+                  <td>{{ c.total_contracts || '-'}}</td>
+                  <td>{{ c.total_subsidiaries || '-'}}</td>
+                  <td>{{ c.description || '-'}}</td>
+                  <td>{{ c.address || '-'}}</td>
+                  <td>{{ c.city || '-'}}</td>
+                  <td>{{ c.country || '-'}}</td>
+                  <td>
+                    <button *ngIf="role==='administrator'||role==='hr'||role==='hrmanagement'"
+                      class="btn btn-update btn-sm me-1" (click)="openEditCompanyModal(c)">
+                      <i class="fas fa-edit"></i> Update
+                    </button>
+                    <button *ngIf="role==='administrator'||role==='hr'||role==='hrmanagement'"
+                      class="btn btn-delete btn-sm me-1" (click)="deleteCompany(c.company_id)">
+                      <i class="fas fa-trash"></i> Delete
+                    </button>
+                    <button class="btn btn-view btn-sm" [routerLink]="['/dashboard/companydettail', c.company_id]">
+                      <i class="fas fa-eye"></i> View
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Departments Tab -->
+    <div *ngIf="activeTab === 'departments'" class="departments-container">
+
+      <!-- Header me butonat djathtas -->
+      <div class="card mt-2 p-3">
+        <div class="table-header d-flex align-items-center justify-content-between mb-2">
+          <h3 class="m-0 flex-shrink-0">Permanent Staff</h3>
+          <div class="right-side d-flex align-items-center" style="flex-direction: row-reverse; margin-bottom: 10px;">
+            <button class="btn btn-primary" (click)="exportDepartmentPDF()">
+              <i class="fas fa-file-pdf"></i> Export PDF
+            </button>
+            <button class="btn btn-primary me-1" (click)="exportDepartmentExcel()">
+              <i class="fas fa-file-excel"></i> Export Excel
+            </button>
+            <button *ngIf="role==='administrator'||role==='hr'||role==='hrmanagement'" class="btn btn-primary me-1"
+              (click)="showAddDepartmentModal=true">
+              + Add Department
+            </button>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="table-controls mb-2">
+          <input type="text" placeholder="Search departments..." [(ngModel)]="departmentSearchText"
+            (input)="updateDepartmentPagination()" class="form-control" />
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Employees</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let d of paginatedDepartments">
+                  <td>{{ d.name || '-' }}</td>
+                  <td>{{ d.total_users || '-' }}</td>
+                  <td>{{ d.description || '-' }}</td>
+                  <td>
+                    <button *ngIf="role==='administrator'||role==='hr'" class="btn btn-update btn-sm me-1"
+                      (click)="openEditDepartmentModal(d)">
+                      <i class="fas fa-edit"></i> Update
+                    </button>
+                    <button *ngIf="role==='administrator'||role==='hr'" class="btn btn-delete btn-sm me-1"
+                      (click)="deleteDepartment(d.department_id)">
+                      <i class="fas fa-trash"></i> Delete
+                    </button>
+                    <button class="btn btn-view btn-sm"
+                      [routerLink]="['/dashboard/departmentdettail', d.department_id]">
+                      <i class="fas fa-eye"></i> View
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="paginatedDepartments.length === 0">
+                  <td colspan="4" class="text-center">No departments found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="table-controls mt-2 d-flex justify-content-between align-items-center">
+        <div></div> <!-- empty div to balance -->
+        <div class="pagination" *ngIf="departmentTotalPages > 1">
+          <button (click)="goToDepartmentPage(departmentCurrentPage - 1)"
+            [disabled]="departmentCurrentPage === 1">Prev</button>
+          <span>Page {{ departmentCurrentPage }} of {{ departmentTotalPages }}</span>
+          <button (click)="goToDepartmentPage(departmentCurrentPage + 1)"
+            [disabled]="departmentCurrentPage === departmentTotalPages">Next</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- <div *ngIf="showAddCompanyModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Add Company</h3>
+
+    <label>Nipt</label>
+    <input [(ngModel)]="newCompany.nipt" class="form-control">
+
+    <label>Name</label>
+    <input [(ngModel)]="newCompany.name" class="form-control">
+
+    <label>Description</label>
+    <textarea [(ngModel)]="newCompany.description" class="form-control"></textarea>
+
+    <label>Address</label>
+    <input [(ngModel)]="newCompany.address" class="form-control">
+
+    <label>City</label>
+    <input [(ngModel)]="newCompany.city" class="form-control">
+
+    <label>Country</label>
+    <input [(ngModel)]="newCompany.country" class="form-control">
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" (click)="addCompany()">Save</button>
+      <button class="btn btn-primary" (click)="showAddCompanyModal=false">Close</button>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showEditCompanyModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Company</h3>
+
+    <label>Nipt</label>
+    <input [(ngModel)]="editingCompany.nipt" class="form-control">
+
+    <label>Name</label>
+    <input [(ngModel)]="editingCompany.name" class="form-control">
+
+    <label>Description</label>
+    <textarea [(ngModel)]="editingCompany.description" class="form-control"></textarea>
+
+    <label>Address</label>
+    <input [(ngModel)]="editingCompany.address" class="form-control">
+
+    <label>City</label>
+    <input [(ngModel)]="editingCompany.city" class="form-control">
+
+    <label>Country</label>
+    <input [(ngModel)]="editingCompany.country" class="form-control">
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" (click)="updateCompany()">Update</button>
+      <button class="btn btn-primary" (click)="showEditCompanyModal=false">Close</button>
+    </div>
+  </div>
+</div> -->
+
+<!-- Add Company Modal -->
+<div *ngIf="showAddCompanyModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Add Company</h3>
+
+    <!-- Nipt -->
+    <div class="form-group">
+      <label for="newCompanyNipt">Nipt</label>
+      <input id="newCompanyNipt" [(ngModel)]="newCompany.nipt" name="nipt" required class="form-control">
+    </div>
+
+    <!-- Name -->
+    <div class="form-group">
+      <label for="newCompanyName">Name</label>
+      <input id="newCompanyName" [(ngModel)]="newCompany.name" name="name" required class="form-control">
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="newCompanyDescription">Description</label>
+      <textarea id="newCompanyDescription" [(ngModel)]="newCompany.description" name="description"
+        class="form-control"></textarea>
+    </div>
+
+    <!-- Address -->
+    <div class="form-group">
+      <label for="newCompanyAddress">Address</label>
+      <input id="newCompanyAddress" [(ngModel)]="newCompany.address" name="address" class="form-control">
+    </div>
+
+    <!-- City -->
+    <div class="form-group">
+      <label for="newCompanyCity">City</label>
+      <input id="newCompanyCity" [(ngModel)]="newCompany.city" name="city" class="form-control">
+    </div>
+
+    <!-- Country -->
+    <div class="form-group">
+      <label for="newCompanyCountry">Country</label>
+      <input id="newCompanyCountry" [(ngModel)]="newCompany.country" name="country" class="form-control">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" (click)="addCompany()">Save</button>
+      <button class="btn btn-primary" (click)="showAddCompanyModal=false">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Company Modal -->
+<div *ngIf="showEditCompanyModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Company</h3>
+
+    <!-- Nipt -->
+    <div class="form-group">
+      <label for="editCompanyNipt">Nipt</label>
+      <input id="editCompanyNipt" [(ngModel)]="editingCompany.nipt" name="nipt" required class="form-control">
+    </div>
+
+    <!-- Name -->
+    <div class="form-group">
+      <label for="editCompanyName">Name</label>
+      <input id="editCompanyName" [(ngModel)]="editingCompany.name" name="name" required class="form-control">
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="editCompanyDescription">Description</label>
+      <textarea id="editCompanyDescription" [(ngModel)]="editingCompany.description" name="description"
+        class="form-control"></textarea>
+    </div>
+
+    <!-- Address -->
+    <div class="form-group">
+      <label for="editCompanyAddress">Address</label>
+      <input id="editCompanyAddress" [(ngModel)]="editingCompany.address" name="address" class="form-control">
+    </div>
+
+    <!-- City -->
+    <div class="form-group">
+      <label for="editCompanyCity">City</label>
+      <input id="editCompanyCity" [(ngModel)]="editingCompany.city" name="city" class="form-control">
+    </div>
+
+    <!-- Country -->
+    <div class="form-group">
+      <label for="editCompanyCountry">Country</label>
+      <input id="editCompanyCountry" [(ngModel)]="editingCompany.country" name="country" class="form-control">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" (click)="updateCompany()">Update</button>
+      <button class="btn btn-primary" (click)="showEditCompanyModal=false">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- <div *ngIf="showAddDepartmentModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Add Department</h3>
+    <label>Name</label>
+    <input [(ngModel)]="newDepartment.name" class="form-control" />
+    <label>Description</label>
+    <textarea [(ngModel)]="newDepartment.description" class="form-control"></textarea>
+    <div class="modal-actions mt-2 d-flex justify-content-end gap-2">
+      <button class="btn btn-primary" (click)="addDepartment()">Save</button>
+      <button class="btn btn-secondary" (click)="showAddDepartmentModal=false">Close</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showEditDepartmentModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Department</h3>
+    <label>Name</label>
+    <input [(ngModel)]="editingDepartment.name" class="form-control" />
+    <label>Description</label>
+    <textarea [(ngModel)]="editingDepartment.description" class="form-control"></textarea>
+    <div class="modal-actions mt-2 d-flex justify-content-end gap-2">
+      <button class="btn btn-primary" (click)="updateDepartment()">Update</button>
+      <button class="btn btn-secondary" (click)="showEditDepartmentModal=false">Close</button>
+    </div>
+  </div>
+</div> -->
+<!-- Add Department Modal -->
+<div *ngIf="showAddDepartmentModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Add Department</h3>
+
+    <!-- Name -->
+    <div class="form-group">
+      <label for="newDepartmentName">Name</label>
+      <input id="newDepartmentName" [(ngModel)]="newDepartment.name" name="name" required class="form-control" />
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="newDepartmentDescription">Description</label>
+      <textarea id="newDepartmentDescription" [(ngModel)]="newDepartment.description" name="description"
+        class="form-control"></textarea>
+    </div>
+
+    <div class="modal-actions mt-2 d-flex justify-content-end gap-2">
+      <button class="btn btn-primary" (click)="addDepartment()">Save</button>
+      <button class="btn btn-primary" (click)="showAddDepartmentModal=false">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Department Modal -->
+<div *ngIf="showEditDepartmentModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Edit Department</h3>
+
+    <!-- Name -->
+    <div class="form-group">
+      <label for="editDepartmentName">Name</label>
+      <input id="editDepartmentName" [(ngModel)]="editingDepartment.name" name="name" required class="form-control" />
+    </div>
+
+    <!-- Description -->
+    <div class="form-group">
+      <label for="editDepartmentDescription">Description</label>
+      <textarea id="editDepartmentDescription" [(ngModel)]="editingDepartment.description" name="description"
+        class="form-control"></textarea>
+    </div>
+
+    <div class="modal-actions mt-2 d-flex justify-content-end gap-2">
+      <button class="btn btn-primary" (click)="updateDepartment()">Update</button>
+      <button class="btn btn-primary" (click)="showEditDepartmentModal=false">Close</button>
+    </div>
+  </div>
+</div>

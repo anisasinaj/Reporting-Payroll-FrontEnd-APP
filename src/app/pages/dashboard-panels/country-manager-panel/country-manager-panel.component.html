@@ -1,0 +1,151 @@
+<button class="toggle-sidebar-btn" (click)="toggleSidebar()">
+  <i class="fas fa-bars"></i>
+</button>
+
+<div class="dashboard-layout">
+  <aside class="sidebar" [class.active]="sidebarOpen">
+    <div class="sidebar-brand">
+      <div class="brand-text">
+        <div class="brand-title">Vega System</div>
+      </div>
+    </div>
+    <!-- User header -->
+    <div class="user-panel" *ngIf="username">
+      <div class="avatar">
+        <i class="fas fa-user-tie"></i>
+      </div>
+      <div class="user-info">
+        <div class="user-name">{{ username }}</div>
+        <div class="user-status">
+          <span class="status-dot"></span>
+          <span>Country Manager Panel</span>
+        </div>
+      </div>
+      <div class="notification-bell" #bell (click)="toggleNotifications($event)">
+        <i class="fas fa-bell"></i>
+        <span *ngIf="!showDropdown" class="notif-badge">{{ notificationCount || 0 }}</span>
+      </div>
+    </div>
+
+    <!-- Titull seksioni -->
+    <div class="menu-section-title">Country Manager</div>
+
+    <!-- Menu -->
+    <nav class="nav-menu">
+      <ul>
+        <li routerLinkActive="active">
+          <a routerLink="home">
+            <i class="fas fa-house nav-icon"></i>
+            <span>Home</span>
+          </a>
+        </li>
+
+        <li routerLinkActive="active">
+          <a routerLink="users">
+            <i class="fas fa-users nav-icon"></i>
+            <span>Employees</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <div class="sidebar-link" (click)="projectOpen = !projectOpen">
+            <i class="fas fa-tasks nav-icon"></i>
+            <span style="margin-left: 13px;">Management</span>
+            <i class="fas fa-chevron-down" [class.rotated]="projectOpen"></i>
+          </div>
+
+          <ul class="submenu" *ngIf="projectOpen">
+            <li routerLinkActive="active">
+              <a routerLink="projects">
+                <span>Projects</span>
+              </a>
+            </li>
+
+            <li routerLinkActive="active">
+              <a routerLink="contracts">
+                <span>O&M</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <li routerLinkActive="active">
+          <a routerLink="reports">
+            <i class="fas fa-file-alt nav-icon"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+        <li routerLinkActive="active">
+          <a routerLink="clients">
+            <i class="fas fa-user-tag nav-icon"></i>
+            <span>Clients</span>
+          </a>
+        </li>
+
+
+        <li class="sidebar-item">
+          <div class="sidebar-link" (click)="systemOpen = !systemOpen">
+            <i class="fas fa-gear nav-icon"></i>
+            <span style="margin-left: 13px;">System</span>
+            <i class="fas fa-chevron-down" [class.rotated]="systemOpen"></i>
+          </div>
+
+          <ul class="submenu" *ngIf="systemOpen">
+            <li routerLinkActive="active">
+              <a routerLink="myprofile">
+                <span>My Profile</span>
+              </a>
+            </li>
+
+            <li routerLinkActive="active">
+              <a routerLink="settings">
+                <!-- <i class="fas fa-cog nav-icon"></i> -->
+                <span>Settings</span>
+              </a>
+            </li>
+
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Logout -->
+    <div class="logout-container">
+      <button (click)="logout()" class="btn-logout">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Content area -->
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<div class="notification-dropdown" #dropdown *ngIf="showDropdown">
+  <div class="dropdown-header">
+    <span>You have <b>{{notificationCount}} new</b> notifications.</span>
+  </div>
+
+  <div class="notification-list">
+    <ng-container *ngIf="latestNotifications.length > 0; else noNotifs">
+      <div class="notification-item" *ngFor="let notif of latestNotifications" [ngClass]="{'unread': !notif.is_opened}">
+        <div class="notif-content">
+          <div class="notif-title">{{ notif.title }}</div>
+          <div class="notif-desc">{{ notif.description }}</div>
+          <div class="notif-date">{{ notif.created_at | date:'short' }}</div>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #noNotifs>
+      <div class="no-notifications">No notifications</div>
+    </ng-template>
+  </div>
+
+  <div class="show-all">
+    <a href="javascript:void(0)" (click)="goToNotifications()">View all</a>
+  </div>
+
+</div>

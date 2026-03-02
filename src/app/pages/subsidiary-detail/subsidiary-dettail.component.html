@@ -1,0 +1,456 @@
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+<div class="subsidiary-details-container">
+  <div class="subs-info card">
+    <div class="subs-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <!-- LEFT SIDE -->
+      <!-- <div>
+        <h2>{{ subs.subs_name || 'Subsidiary Name' }}</h2>
+        <p><strong>Code:</strong> {{ subs?.subs_code || '—' }}</p>
+        <p><strong>Country:</strong> {{ subs?.country || '—' }}</p>
+        <p><strong>City:</strong> {{ subs?.city || '—' }}</p>
+        <p><strong>Address:</strong> {{ subs?.address || '—' }}</p>
+        <p><strong>Country Manager:</strong> {{ subs?.country_manager?.name || '-' }}</p>
+        <p><strong>Total Employees:</strong> {{totalUsers }}</p>
+      </div> -->
+      <div class="vega-group-info card mt-4 p-4 shadow-sm">
+        <h2 class="mb-3">{{ subs?.subs_name || 'Subsidiary Name' }}</h2>
+        <p>{{ subs?.description || 'Description not available' }}</p>
+
+        <div class="company-details mt-4 mb-4">
+          <p><strong>Code:</strong> {{ subs?.subs_code || '—' }}</p>
+          <p><strong>Address:</strong> {{ subs?.address || '—' }}</p>
+          <p><strong>City:</strong> {{ subs?.city || '—' }}</p>
+          <p><strong>Country:</strong> {{ subs?.country || '—' }}</p>
+          <p><strong>Country Manager:</strong> {{ subs?.country_manager?.name || '-' }}</p>
+        </div>
+
+        <div class="row stats-section mt-4">
+          <!-- Employees -->
+          <div class="col-md-6 mb-3">
+            <div class="stat-card p-3 border rounded text-center bg-light">
+              <h5>Total Employees</h5>
+              <p class="fs-4">{{ totalUsers || '—' }}</p>
+              <small>Permanent Staff: {{ totalPermanentStaff || '—' }} | Project Staff: {{ totalProjectStaff || '—'
+                }}</small>
+            </div>
+          </div>
+
+          <!-- Optional: Projects -->
+          <div class="col-md-6 mb-3">
+            <div class="stat-card p-3 border rounded text-center bg-light">
+              <h5>Total Projects</h5>
+
+              <p class="fs-4">
+                {{ projects ? projects.length : 0 }}
+              </p>
+
+              <small>
+                Ongoing: {{ totalSubsOngoingProjects || '—' }} |
+                Closed: {{ totalSubsClosedProjects || '—' }} |
+                Accepted: {{ totalSubsAcceptedProjects || '—' }} |
+                Pending: {{ totalSubsPendingProjects || '—' }}
+              </small>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="report-tabs card mt-4">
+    <div class="tab-header">
+      <!-- <div class="tab-item" [class.active-tab]="activeTab === 'users'" (click)="activeTab = 'users'">
+        All Employees <span class="total-count">({{ totalUsers }})</span>
+      </div> -->
+      <div class="tab-item" [class.active-tab]="activeTab === 'users_admin'" (click)="activeTab = 'users_admin'">
+        Permanent Staff <span class="total-count">({{ totalPermanentStaff }})</span>
+      </div>
+      <div class="tab-item" [class.active-tab]="activeTab === 'users_project'" (click)="activeTab = 'users_project'">
+        Project Staff <span class="total-count">({{ employeeUsers.length }})</span>
+      </div>
+      <div *ngIf="projects && projects.length > 0" class="tab-item" [class.active-tab]="activeTab === 'projects'"
+        (click)="activeTab = 'projects'">
+        Projects <span class="total-count">({{ projects.length }})</span>
+      </div>
+      <div *ngIf="contracts && contracts.length > 0" class="tab-item" [class.active-tab]="activeTab === 'contracts'"
+        (click)="activeTab = 'contracts'">
+        Operation & Maintenance <span class="total-count">({{ contracts.length }})</span>
+      </div>
+    </div>
+
+    <div class="tab-content">
+      <!-- All Users -->
+      <div *ngIf="activeTab === 'users'">
+        <div class="card">
+          <div class="table-header">
+            <h3>All Employees</h3>
+          </div>
+
+          <div class="table-controls">
+            <input type="text" placeholder="Search employees..." [(ngModel)]="searchUserTerm"
+              (input)="updateUserPagination()" />
+            <div class="pagination">
+              <button (click)="goToUserPage(currentUserPage - 1)" [disabled]="currentUserPage === 1">Prev</button>
+              <span>Page {{currentUserPage}} of {{totalUserPages}}</span>
+              <button (click)="goToUserPage(currentUserPage + 1)"
+                [disabled]="currentUserPage === totalUserPages">Next</button>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Manager</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let user of paginatedUsers" [ngClass]="{ 'terminated-row': user.terminated == 1 }">
+                <td>{{ user.name || '-'}}</td>
+                <td>{{ user.email || '-'}}</td>
+                <td>
+                  {{
+                  user.role === 'Employee'
+                  ? 'Employee Project Based'
+                  : user.role === 'AdmEmployee'
+                  ? 'Employee Permanent'
+                  : (user.role || '-')
+                  }}
+                </td>
+                <td>{{ user.manager_name || '-'}}</td>
+                <td>{{ user.terminated == 1 ? 'Terminated' : 'Active' }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="table-controls">
+            <div class="pagination">
+              <button (click)="goToUserPage(currentUserPage - 1)" [disabled]="currentUserPage === 1">Prev</button>
+              <span>Page {{currentUserPage}} of {{totalUserPages}}</span>
+              <button (click)="goToUserPage(currentUserPage + 1)"
+                [disabled]="currentUserPage === totalUserPages">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project-based Users -->
+      <div *ngIf="activeTab === 'users_project'">
+        <div class="card">
+          <div class="table-header">
+            <h3>Employees Project Based</h3>
+          </div>
+
+          <div class="table-controls">
+            <input type="text" placeholder="Search..." [(ngModel)]="searchEmployeeTerm"
+              (input)="currentEmployeePage = 1; updateEmployeePagination()" />
+            <div class="pagination">
+              <button (click)="goToEmployeePage(currentEmployeePage - 1)"
+                [disabled]="currentEmployeePage === 1">Prev</button>
+              <span>Page {{currentEmployeePage}} of {{totalEmployeePages}}</span>
+              <button (click)="goToEmployeePage(currentEmployeePage + 1)"
+                [disabled]="currentEmployeePage === totalEmployeePages">Next</button>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Manager</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let user of paginatedEmployeeUsers">
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  {{
+                  user.role === 'Employee'
+                  ? 'Employee Project Based'
+                  : user.role === 'AdmEmployee'
+                  ? 'Employee Permanent'
+                  : (user.role || '-')
+                  }}
+                </td>
+                <td>{{ user.manager_name }}</td>
+                <td>{{ user.terminated == 1 ? 'Terminated' : 'Active' }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="table-controls">
+            <div class="pagination">
+              <button (click)="goToEmployeePage(currentEmployeePage - 1)"
+                [disabled]="currentEmployeePage === 1">Prev</button>
+              <span>Page {{currentEmployeePage}} of {{totalEmployeePages}}</span>
+              <button (click)="goToEmployeePage(currentEmployeePage + 1)"
+                [disabled]="currentEmployeePage === totalEmployeePages">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Permanent Staff -->
+      <div *ngIf="activeTab === 'users_admin'">
+        <div class="card">
+          <div class="table-header">
+            <h3>Permanent Staff <span class="total-count">({{ adminUsers.length }})</span></h3>
+          </div>
+
+          <div class="table-controls">
+            <input type="text" placeholder="Search..." [(ngModel)]="searchAdminTerm"
+              (input)="currentAdminPage = 1; updateAdminPagination()" />
+            <div class="pagination">
+              <button (click)="goToAdminPage(currentAdminPage - 1)" [disabled]="currentAdminPage === 1">Prev</button>
+              <span>Page {{currentAdminPage}} of {{totalAdminPages}}</span>
+              <button (click)="goToAdminPage(currentAdminPage + 1)"
+                [disabled]="currentAdminPage === totalAdminPages">Next</button>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Manager</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let user of paginatedAdminUsers">
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  {{
+                  user.role === 'Employee'
+                  ? 'Employee Project Based'
+                  : user.role === 'AdmEmployee'
+                  ? 'Employee Permanent'
+                  : (user.role || '-')
+                  }}
+                </td>
+                <td>{{ user.manager_name }}</td>
+                <td>{{ user.terminated == 1 ? 'Terminated' : 'Active' }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="table-controls">
+            <div class="pagination">
+              <button (click)="goToAdminPage(currentAdminPage - 1)" [disabled]="currentAdminPage === 1">Prev</button>
+              <span>Page {{currentAdminPage}} of {{totalAdminPages}}</span>
+              <button (click)="goToAdminPage(currentAdminPage + 1)"
+                [disabled]="currentAdminPage === totalAdminPages">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projects -->
+      <!-- <div *ngIf="activeTab === 'projects'">
+        <div class="card">
+          <div class="sub-tab-header">
+            <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'ongoing'"
+              (click)="activeProjectTab = 'ongoing'">Ongoing Projects</div>
+            <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'closed'"
+              (click)="activeProjectTab = 'closed'">Closed Projects</div>
+          </div>
+
+          <div class="table-controls">
+            <input type="text" placeholder="Search projects..." [(ngModel)]="searchProjectTerm"
+              (input)="updateProjectPagination()" />
+            <div class="pagination">
+              <button (click)="goToProjectPage(currentProjectPage - 1)"
+                [disabled]="currentProjectPage === 1">Prev</button>
+              <span>Page {{currentProjectPage}} of {{totalProjectPages}}</span>
+              <button (click)="goToProjectPage(currentProjectPage + 1)"
+                [disabled]="currentProjectPage === totalProjectPages">Next</button>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Manager</th>
+                <th>Created By</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr
+                *ngFor="let pr of activeProjectTab === 'ongoing' ? paginatedOngoingProjects : paginatedClosedProjects">
+                <td>{{ pr.name }}</td>
+                <td>{{ pr.description }}</td>
+                <td>{{ pr.start_date | date:'mediumDate' }}</td>
+                <td>{{ pr.end_date | date:'mediumDate' }}</td>
+                <td>{{ pr.manager_name }}</td>
+                <td>{{ pr.creator_name }}</td>
+                <td>
+                  <button class="btn btn-info btn-sm" (click)="viewProject(pr.project_id)">
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div> -->
+
+      <div *ngIf="activeTab === 'projects'">
+        <div class="card">
+
+          <!-- ==================== Sub-tabs ==================== -->
+          <div class="sub-tab-header">
+            <div class="sub-tab-item" [class.active-sub-tab]="activeSubsTab === 'ongoing'"
+              (click)="changeSubsSubTab('ongoing')">Ongoing Projects</div>
+            <div class="sub-tab-item" [class.active-sub-tab]="activeSubsTab === 'closed'"
+              (click)="changeSubsSubTab('closed')">Closed Projects</div>
+            <div class="sub-tab-item" [class.active-sub-tab]="activeSubsTab === 'accepted'"
+              (click)="changeSubsSubTab('accepted')">Accepted Projects</div>
+            <div class="sub-tab-item" [class.active-sub-tab]="activeSubsTab === 'pending'"
+              (click)="changeSubsSubTab('pending')">Pending Projects</div>
+          </div>
+
+          <!-- ==================== Search & Pagination ==================== -->
+          <div class="table-controls">
+            <input type="text" placeholder="Search projects..." [(ngModel)]="searchSubsProjectTerm"
+              (input)="updateSubsPagination()" />
+            <div class="pagination">
+              <button (click)="goToSubsPage(currentSubsProjectPage - 1)"
+                [disabled]="currentSubsProjectPage === 1">Prev</button>
+              <span>Page {{currentSubsProjectPage}} of {{totalSubsProjectPages}}</span>
+              <button (click)="goToSubsPage(currentSubsProjectPage + 1)"
+                [disabled]="currentSubsProjectPage === totalSubsProjectPages">Next</button>
+            </div>
+          </div>
+
+          <!-- ==================== Table ==================== -->
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Manager</th>
+                  <th>Created By</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let pr of paginatedSubsProjects">
+                  <td>{{ pr.name }}</td>
+                  <td>{{ pr.description }}</td>
+                  <td>{{ pr.start_date | date:'mediumDate' }}</td>
+                  <td>{{ pr.end_date | date:'mediumDate' }}</td>
+                  <td>{{ pr.manager_name }}</td>
+                  <td>{{ pr.creator_name }}</td>
+                  <td>
+                    <button class="btn btn-info btn-sm" (click)="viewProject(pr.project_id)">
+                      <i class="fas fa-eye"></i> View
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- ==================== Pagination at bottom ==================== -->
+          <div class="table-controls">
+            <div class="pagination">
+              <button (click)="goToSubsPage(currentSubsProjectPage - 1)"
+                [disabled]="currentSubsProjectPage === 1">Prev</button>
+              <span>Page {{currentSubsProjectPage}} of {{totalSubsProjectPages}}</span>
+              <button (click)="goToSubsPage(currentSubsProjectPage + 1)"
+                [disabled]="currentSubsProjectPage === totalSubsProjectPages">Next</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- Contracts -->
+      <div *ngIf="activeTab === 'contracts'">
+        <div class="card">
+          <div class="table-header">
+            <h3>Operation & Maintenance</h3>
+          </div>
+
+          <div class="table-controls">
+            <input type="text" placeholder="Search ..." [(ngModel)]="searchContractTerm"
+              (input)="updateContractPagination()" />
+            <div class="pagination">
+              <button (click)="goToContractPage(currentContractPage - 1)"
+                [disabled]="currentContractPage === 1">Prev</button>
+              <span>Page {{ currentContractPage }} of {{ totalContractPages }}</span>
+              <button (click)="goToContractPage(currentContractPage + 1)"
+                [disabled]="currentContractPage === totalContractPages">Next</button>
+            </div>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Status</th>
+                <th>Company</th>
+                <th>Created From</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let c of paginatedContracts">
+                <td>{{ c.name || '-' }}</td>
+                <td>{{ c.description || '-' }}</td>
+                <td>{{ c.start_date | date:'mediumDate' }}</td>
+                <td>{{ c.end_date | date:'mediumDate' }}</td>
+                <td>
+                  <span [ngClass]="{'badge-active': c.contract_status === 1,'badge-inactive': c.contract_status === 0}">
+                    {{ c.contract_status === 1 ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>{{ c.company_name || '-' }}</td>
+                <td>{{ c.creator_name || '-' }}</td>
+                <td>
+                  <button class="btn btn-info btn-sm" (click)="viewContract(c.contract_id)">
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

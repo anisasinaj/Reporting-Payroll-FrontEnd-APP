@@ -1,0 +1,249 @@
+
+
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+</div>
+
+<div class="profile-details-container">
+
+  <div class="profile-info card">
+
+    <!-- ===== USER HEADER ===== -->
+    <div class="user-header">
+
+      <div class="avatar">
+        {{ currentUser?.name?.charAt(0) }}
+      </div>
+
+      <div>
+        <h2>{{ currentUser?.name }}</h2>
+        <p class="text-muted">{{ currentUser?.email }}</p>
+      </div>
+    </div>
+
+    <!-- ===== USER DETAILS GRID ===== -->
+    <div class="user-details">
+
+      <div class="detail-item">
+        <span class="label">ID</span>
+        <span class="value">{{ currentUser?.iduser || '—' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Roli</span>
+        <span class="value">
+          {{ displayRole }}
+        </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Dite Leje te mbetura</span>
+        <span class="value">
+          {{ currentUser?.leave_balance ?? '—' }}
+          <ng-container *ngIf="currentUser?.leave_balance != null">
+            (Dite Leje e plote {{ getIntegerPart(currentUser.leave_balance) }})
+          </ng-container>
+        </span>
+      </div>
+
+      <!-- <div class="detail-item">
+        <span class="label">
+          {{
+          currentUser?.salary_type === 'Fixed Monthly Salary'
+          ? 'Paga Mujore'
+          : 'Paga Ditore'
+          }}
+        </span>
+        <span class="value">
+          {{ currentUser?.salary | number:'1.0-2' }}
+          {{ currentUser?.currency || '—' }}
+        </span>
+      </div>
+      <div class="detail-item">
+        <span class="label">
+          {{
+          currentUser?.transfert_salary_type === 'Fixed Monthly Salary'
+          ? 'Paga Mujore Me Transferte'
+          : 'Paga Ditore Me Transferte'
+          }}
+        </span>
+        <span class="value">
+          {{ currentUser?.transfert_salary | number:'1.0-2' }}
+          {{ currentUser?.transfert_currency || '—' }}
+        </span>
+      </div> -->
+      <!-- Ikona për të shfaqur/fshirë fushat -->
+      <div (click)="toggleSalaryDetails()"
+        style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; margin-bottom:10px; font-size:16px;">
+
+        <!-- Ikona ndryshon sipas gjendjes -->
+        <i [class]="showSalaryDetails ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+
+        <!-- Teksti ndryshon sipas gjendjes -->
+        <span>{{ showSalaryDetails ? 'Hide Salary' : 'Show Salary' }}</span>
+
+
+        <!-- Fushat e pagave -->
+        <div *ngIf="showSalaryDetails">
+          <div class="detail-item">
+            <span class="label">
+              {{
+              currentUser?.salary_type === 'Fixed Monthly Salary'
+              ? 'Paga Mujore'
+              : 'Paga Ditore'
+              }}
+            </span>
+            <span class="value">
+              {{ currentUser?.salary | number:'1.0-2' }}
+              {{ currentUser?.currency || '—' }}
+            </span>
+          </div>
+
+          <div class="detail-item">
+            <span class="label">
+              {{
+              currentUser?.transfert_salary_type === 'Fixed Monthly Salary'
+              ? 'Paga Mujore Me Transferte'
+              : 'Paga Ditore Me Transferte'
+              }}
+            </span>
+            <span class="value">
+              {{ currentUser?.transfert_salary | number:'1.0-2' }}
+              {{ currentUser?.transfert_currency || '—' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Data e fillimit</span>
+        <span class="value">{{ currentUser?.started_date || '—' }}</span>
+      </div>
+      <!-- Shfaqet vetëm për role ≠ employee/admemployee -->
+      <ng-container *ngIf="role !== 'employee' && role !== 'admemployee'">
+
+        <div class="detail-item">
+          <span class="label">Mungesa me arsye</span>
+          <span class="value">
+            {{ currentUser?.mungese_me_arsye || '0' }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Mungesa pa arsye</span>
+          <span class="value">
+            {{ currentUser?.mungese_pa_arsye || '0' }}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Dite me raport mjekesor</span>
+          <span class="value">
+            {{ currentUser?.dite_me_raport_mjekesor || '0' }}
+          </span>
+        </div>
+
+      </ng-container>
+
+    </div>
+
+  </div>
+  <!-- ================= TABS ================= -->
+  <!-- <div *ngIf="role !== 'employee'" class="profile-tabs card mt-4">
+
+    <div class="main-tab-header">
+      <div class="main-tab active-main-tab">
+        My Processes
+      </div>
+    </div>
+
+    <div class="tab-header">
+      <div class="tab-item" [class.active-tab]="activeProcessTab === 'controller'"
+        (click)="changeProcessSubTab('controller')">
+
+        Controller
+        <span class="count-badge">{{ controlledProcesses.length }}</span>
+      </div>
+
+      <div class="tab-item" [class.active-tab]="activeProcessTab === 'responsible'"
+        (click)="changeProcessSubTab('responsible')">
+
+        Responsible
+        <span class="count-badge">{{ responsibleProcesses.length }}</span>
+      </div>
+    </div>
+
+    <div class="tab-content">
+
+      <div class="table-controls modern-controls">
+        <input type="text" placeholder="Search by title, description..." [(ngModel)]="searchProcessTerm"
+          (input)="updateProcessPagination()" />
+
+        <div class="pagination">
+          <button (click)="goToProcessPage(currentProcessPage - 1)" [disabled]="currentProcessPage === 1">‹</button>
+          <span>{{ currentProcessPage }} / {{ totalProcessPages }}</span>
+          <button (click)="goToProcessPage(currentProcessPage + 1)"
+            [disabled]="currentProcessPage === totalProcessPages">›</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Description</th>
+              <th>%</th>
+              <th>Completed</th>
+              <th>Total</th>
+              <th>Controller</th>
+              <th>Responsible</th>
+              <th>Project</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let process of paginatedProcesses">
+
+              <td>
+                <a class="project-link" [routerLink]="['/dashboard/process', process.process_id]">
+                  {{ process.title || '—' }}
+                </a>
+              </td>
+
+              <td>{{ process.description ?? '-' }}</td>
+
+              <td>
+                {{ process.completion_percentage != null
+                ? (process.completion_percentage + '%')
+                : '—' }}
+              </td>
+
+              <td>{{ process.completed_quantity ?? '—' }} {{ process.measurement_unit || '—' }}</td>
+              <td>{{ process.total_quantity ?? '—' }} {{ process.measurement_unit || '—' }}</td>
+
+              <td>{{ process.controller_name ?? '—' }}</td>
+              <td>{{ process.responsible_name ?? '—' }}</td>
+              <td>{{ process.project_name ?? '—' }}</td>
+
+              <td class="text-center">
+                <ng-container *ngIf="process.link; else noLink">
+                  <a [href]="process.link" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-solid fa-file file-icon"></i>
+                  </a>
+                </ng-container>
+                <ng-template #noLink>
+                  <span class="text-muted">-</span>
+                </ng-template>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div> -->
+
+</div>

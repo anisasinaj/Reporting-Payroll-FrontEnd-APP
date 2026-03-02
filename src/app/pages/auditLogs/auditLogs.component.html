@@ -1,0 +1,181 @@
+<div class="projects-container">
+
+  <!-- Header -->
+  <div class="projects-header" style="display:flex; align-items:center; gap:10px;">
+    <h2 style="flex-grow:1;">Audit Logs</h2>
+
+    <!-- <button class="btn btn-primary" (click)="fetchLogs()">
+      <i class="fas fa-rotate"></i> Refresh
+    </button> -->
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+
+  <!-- Search + Pagination top -->
+  <div class="table-controls">
+    <input type="text" placeholder="Search logs..." [(ngModel)]="searchTerm" (input)="onSearchChange()" />
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table *ngIf="logs.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>Table</th>
+        <th>Record ID</th>
+        <th>Action</th>
+        <th>Description</th>
+        <th class="resizable-col">Old Values</th>
+        <th class="resizable-col">New Values</th>
+        <!-- <th>User ID</th> -->
+        <th>Date</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let log of paginatedLogs">
+        <td>{{ log.table_name || '—' }}</td>
+        <!-- <td>{{ log.record_id || '—' }}</td> -->
+        <!-- <td>
+          <ng-container *ngIf="isClickable(log); else plainId">
+            <a href="javascript:void(0)" (click)="handleRecordClick(log)">
+              {{ log.record_id }}
+            </a>
+          </ng-container>
+
+          <ng-template #plainId>
+            {{ log.record_id || '—' }}
+          </ng-template>
+        </td> -->
+        <td>
+          <ng-container *ngIf="isClickable(log); else noLink">
+            <a class="project-link" (click)="handleRecordClick(log)">
+              {{ log.record_id }}
+            </a>
+          </ng-container>
+
+          <ng-template #noLink>
+             <span>{{ log.record_id || '—' }}</span>
+          </ng-template>
+        </td>
+
+
+
+        <td>
+          <span [ngClass]="{
+            'badge bg-success': log.action === 'CREATE',
+            'badge bg-warning': log.action === 'UPDATE',
+            'badge bg-danger': log.action === 'DELETE'
+          }">
+            {{ log.action }}
+          </span>
+        </td>
+
+        <td>{{ log.description || '—' }}</td>
+
+        <!-- <td>
+          <pre *ngIf="log.old_values">{{ log.old_values | json }}</pre>
+          <span *ngIf="!log.old_values">—</span>
+        </td>
+
+        <td>
+          <pre *ngIf="log.new_values">{{ log.new_values | json }}</pre>
+          <span *ngIf="!log.new_values">—</span>
+        </td> -->
+        <!-- <td class="json-cell">
+          <div class="json-wrapper">
+
+            <button *ngIf="log.old_values" class="btn btn-sm btn-primary p-0" (click)="toggleExpand(log, 'old')">
+              {{ log._expandOld ? 'Hide' : 'Show' }}
+            </button>
+
+            <pre *ngIf="log.old_values" [class.expanded]="log._expandOld">
+{{ log.old_values | json }}
+    </pre>
+
+            <span *ngIf="!log.old_values">—</span>
+          </div>
+        </td>
+
+        <td class="json-cell">
+          <div class="json-wrapper">
+
+            <button *ngIf="log.new_values" class="btn btn-sm btn-primary p-0" (click)="toggleExpand(log, 'new')">
+              {{ log._expandNew ? 'Hide' : 'Show' }}
+            </button>
+
+            <pre *ngIf="log.new_values" [class.expanded]="log._expandNew">
+{{ log.new_values | json }}
+    </pre>
+
+            <span *ngIf="!log.new_values">—</span>
+          </div>
+        </td> -->
+        <td class="json-cell">
+          <div class="json-wrapper">
+            <button *ngIf="log.old_values" class="btn btn-sm btn-primary p-0"
+              (click)="openJsonModal(log.old_values, 'Old Values')">
+              Show
+            </button>
+            <span *ngIf="!log.old_values">—</span>
+          </div>
+        </td>
+
+        <td class="json-cell">
+          <div class="json-wrapper">
+            <button *ngIf="log.new_values" class="btn btn-sm btn-primary p-0"
+              (click)="openJsonModal(log.new_values, 'New Values')">
+              Show
+            </button>
+            <span *ngIf="!log.new_values">—</span>
+          </div>
+        </td>
+
+
+        <!-- <td>{{ log.user_id || '—' }}</td> -->
+
+        <td>
+          {{ log.created_at ? (log.created_at | date:'short') : '—' }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination bottom -->
+  <div class="table-controls">
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <!-- Total -->
+  <div *ngIf="logs.length > 0" class="total-entry">
+    Total Logs: {{ logs.length }}
+  </div>
+
+  <div *ngIf="logs.length === 0 && !loading">
+    No audit logs found
+  </div>
+
+</div>
+
+<!-- JSON Modal -->
+<div class="json-modal-overlay" *ngIf="showModal">
+  <div class="json-modal">
+    <div class="json-modal-header">
+      <h5>{{ modalTitle }}</h5>
+      <button class="close-btn" (click)="closeModal()">×</button>
+    </div>
+    <div class="json-modal-body">
+      <pre>{{ modalJson | json }}</pre>
+    </div>
+  </div>
+</div>

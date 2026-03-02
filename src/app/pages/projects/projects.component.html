@@ -1,0 +1,459 @@
+<!-- <div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i>
+</div> -->
+<div class="projects-container">
+  <!-- Header me Add Project -->
+  <div class="projects-header" style="display: flex; align-items: center; gap: 10px;">
+    <h2 style="flex-grow: 1;">All Projects</h2>
+
+    <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-primary"
+      (click)="openAddProjectModal()">
+      <i class="fas fa-plus"></i> Add Project
+    </button>
+
+    <button class="btn btn-primary" (click)="exportProjectsExcel()">
+      <i class="fas fa-file-excel"></i> Export Excel
+    </button>
+
+    <button class="btn btn-primary" (click)="exportProjectsPDF()">
+      <i class="fas fa-file-pdf"></i> Export PDF
+    </button>
+  </div>
+  <div class="table-controls">
+    <input type="text" class="form-control" style="max-width: 250px;" placeholder="Search all projects..."
+      [(ngModel)]="globalSearchTerm" (input)="updatePagination()" />
+  </div>
+  <div class="sub-tab-header">
+    <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'Accepted'"
+      (click)="changeProjectSubTab('Accepted')">
+      Accepted
+      <span class="count">({{ projectTabCounts.Accepted }})</span>
+    </div>
+
+    <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'Ongoing'"
+      (click)="changeProjectSubTab('Ongoing')">
+      Ongoing
+      <span class="count">({{ projectTabCounts.Ongoing }})</span>
+    </div>
+
+    <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'Pending'"
+      (click)="changeProjectSubTab('Pending')">
+      Pending
+      <span class="count">({{ projectTabCounts.Pending }})</span>
+    </div>
+
+    <div class="sub-tab-item" [class.active-sub-tab]="activeProjectTab === 'Closed'"
+      (click)="changeProjectSubTab('Closed')">
+      Closed
+      <span class="count">({{ projectTabCounts.Closed }})</span>
+    </div>
+  </div>
+
+  <!-- <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
+  <div class="table-controls">
+    <input type="text" placeholder="Search ..." [(ngModel)]="searchTerm" (input)="updatePagination()" />
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+
+  <table *ngIf="projects.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Employees</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Manager</th>
+        <th>Company</th>
+        <th>Subsidiary</th>
+        <th>Diet</th>
+        <th>Transfert Type</th>
+        <th>Created By</th>
+        <th *ngIf="role !== 'employee' && role !== 'admemployee'">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let project of paginatedProjects">
+        <td>{{ project?.name || '—' }}</td>
+        <td>{{ (project?.total_users ?? 0) + 1 }}</td>
+        <td>{{ project?.description || '—' }}</td>
+        <td>{{ project?.status || '—' }}</td>
+        <td>{{ project?.start_date ? (project.start_date | date:'shortDate') : '—' }}</td>
+        <td>{{ project?.end_date ? (project.end_date | date:'shortDate') : '—' }}</td>
+        <td>{{ project?.manager_name || '—' }}</td>
+        <td>{{ project?.company_name || '—' }}</td>
+        <td>{{ project?.subs_name || '—' }}</td>
+        <td>{{ project?.diet || '—' }}</td>
+        <td>{{project?.is_transfert === 1? 'Me Transfert': project?.is_transfert === 0? 'Pa Transfert': '—'}}</td>
+        <td>{{ project?.creator_name || '—' }}</td>
+        <td *ngIf="role !== 'employee' && role !== 'admemployee'" class="actions">
+
+          <button *ngIf="role === 'administrator' || role === 'hr'" class="btn btn-update"
+            (click)="openUpdateProjectModal(project)">
+            <i class="fas fa-edit"></i> Update
+          </button>
+
+          <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-delete"
+            (click)="deleteProject(project.project_id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+          <button
+            *ngIf="role === 'administrator' || role === 'hr' || role === 'manager' || role === 'admmanager'|| role === 'hrmanagement' || role === 'coo' || role === 'generalmanager'|| role === 'countrymanager'"
+            class="btn btn-info" (click)="viewProjectDetails(project.project_id)">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table> -->
+
+
+  <div class="table-controls">
+    <input type="text" placeholder="Search projects..." [(ngModel)]="searchTerm" (input)="updateTabPagination()" />
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+  <!-- <table *ngIf="paginatedProjects.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Employees</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Manager</th>
+        <th>Company</th>
+        <th>Subsidiary</th>
+        <th>Diet</th>
+        <th>Transfer Type</th>
+        <th>Created By</th>
+        <th *ngIf="role !== 'employee' && role !== 'admemployee'">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let project of paginatedProjects">
+        <td>{{ project.name }}</td>
+        <td>{{ (project.total_users ?? 0) + 1 }}</td>
+        <td>{{ project.description }}</td>
+        <td>{{ project.status }}</td>
+        <td>{{ project.start_date | date:'shortDate' }}</td>
+        <td>{{ project.end_date | date:'shortDate' }}</td>
+        <td>{{ project.manager_name }}</td>
+        <td>{{ project.company_name }}</td>
+        <td>{{ project.subs_name }}</td>
+        <td>{{ project.diet }}</td>
+        <td>{{ project.is_transfert === 1 ? 'Me Transfert' : 'Pa Transfert' }}</td>
+        <td>{{ project.creator_name }}</td>
+
+        <td *ngIf="role !== 'employee' && role !== 'admemployee'" class="actions">
+
+          <button *ngIf="role === 'administrator' || role === 'hr'" class="btn btn-update"
+            (click)="openUpdateProjectModal(project)">
+            <i class="fas fa-edit"></i> Update
+          </button>
+
+          <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-delete"
+            (click)="deleteProject(project.project_id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+          <button
+            *ngIf="role === 'administrator' || role === 'hr' || role === 'manager' || role === 'admmanager'|| role === 'hrmanagement' || role === 'coo' || role === 'generalmanager'|| role === 'countrymanager'"
+            class="btn btn-info" (click)="viewProjectDetails(project.project_id)">
+            <i class="fas fa-eye"></i> View
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table> -->
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+
+          <!-- REUSABLE COLUMNS -->
+          <th>
+            <app-table-column label="Name" field="name" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <!-- <th>Employees</th> -->
+          <th>
+            <app-table-column label="Employees" field="employees" [data]="projects" [noFilter]="true" [isNumeric]="true"
+              (change)="onColumnChange($event)">
+            </app-table-column>
+          </th>
+
+          <th>Description</th>
+
+          <th>Status</th>
+
+          <th>
+            <app-table-column label="Start Date" field="start_date" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <th>
+            <app-table-column label="Deadline" field="end_date" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <th>
+            <app-table-column label="Manager" field="manager_name" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <th>
+            <app-table-column label="Company" field="company_name" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <th>
+            <app-table-column label="Subsidiary" field="subs_name" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <th>
+            <app-table-column label="Diet" field="diet" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <!-- <th>
+            <app-table-column label="Transfer Type" field="is_transfert" [data]="projects"
+              (change)="onColumnChange($event)">
+            </app-table-column>
+          </th> -->
+          <th>
+            <app-table-column label="Transfer Type" field="is_transfert_text" [data]="paginatedProjects"
+              (change)="onColumnChange($event)">
+              <ng-template let-project>
+                {{ project.is_transfert === 1 ? 'Me Transfert' : 'Pa Transfert' }}
+              </ng-template>
+            </app-table-column>
+          </th>
+
+
+          <th>
+            <app-table-column label="Created By" field="creator_name" [data]="projects"
+              (change)="onColumnChange($event)"></app-table-column>
+          </th>
+
+          <!-- <th *ngIf="role !== 'employee' && role !== 'admemployee'">Actions</th> -->
+
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let project of paginatedProjects" class="clickable-row">
+          <!-- <td>{{ project.name }}</td> -->
+          <td>
+            <a class="project-link" [routerLink]="['/dashboard/projects', project.project_id]">
+              {{ project.name }}
+            </a>
+          </td>
+
+          <td>{{ project.employees }}</td>
+          <td>{{ project.description }}</td>
+          <td>{{ project.status }}</td>
+          <td>{{ project.start_date | date:'shortDate' }}</td>
+          <td>{{ project.end_date | date:'shortDate' }}</td>
+          <td>{{ project.manager_name }}</td>
+          <td>{{ project.company_name }}</td>
+          <td>{{ project.subs_name }}</td>
+          <td>{{ project.diet }} {{ project.currency }}</td>
+          <td>{{ project.is_transfert === 1 ? 'Me Transfert' : 'Pa Transfert' }}</td>
+          <td>{{ project.creator_name }}</td>
+
+          <!-- <td *ngIf="role !== 'employee' && role !== 'admemployee'" class="actions">
+         
+            <button *ngIf="role === 'administrator' || role === 'hr'" class="btn btn-update"
+              (click)="openUpdateProjectModal(project); $event.stopPropagation()">
+              <i class="fas fa-edit"></i> Update
+            </button>
+
+            <button *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement'" class="btn btn-delete"
+              (click)="deleteProject(project.project_id); $event.stopPropagation()">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+
+            <button
+              *ngIf="role === 'administrator' || role === 'hr' || role === 'manager' || role === 'admmanager'|| role === 'hrmanagement' || role === 'coo' || role === 'generalmanager'|| role === 'countrymanager'"
+              class="btn btn-info" (click)="viewProjectDetails(project.project_id)">
+              <i class="fas fa-eye"></i> View
+            </button>
+          </td> -->
+
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-controls">
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Prev</button>
+      <span>Page {{currentPage}} of {{totalPages}}</span>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+    </div>
+  </div>
+  <div *ngIf="paginatedProjects.length > 0" class="total-entry">
+    Total Projects: {{ paginatedProjects.length }}
+  </div>
+  <div *ngIf="paginatedProjects.length === 0 && !loading">No projects found</div>
+
+  <div *ngIf="showModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>{{ editingProject ? 'Update Project' : 'Add Project' }}</h3>
+
+      <form #projectForm="ngForm" (ngSubmit)="saveProject()" novalidate>
+
+
+        <div class="form-group">
+          <label for="name">Project Name</label>
+          <input id="name" type="text" [(ngModel)]="newProject.name" name="name" required #name="ngModel" />
+
+          <small class="text-danger" *ngIf="name.invalid && name.touched">
+            Project name is required
+          </small>
+        </div>
+        <div class="form-group">
+          <label>Company / Subsidiary</label>
+
+          <select [(ngModel)]="selectedOrg" name="selectedOrg" required #selectedOrgCtrl="ngModel"
+            (change)="onOrgChange()" [compareWith]="compareOrg">
+            <option value="">Select Company or Subsidiary</option>
+
+            <optgroup label="Companies">
+              <option *ngFor="let c of companies" [ngValue]="{ type: 'company', company_id: c.company_id }">
+                {{ c.name }}
+              </option>
+            </optgroup>
+
+            <optgroup label="Subsidiaries">
+              <option *ngFor="let s of subsidiaries"
+                [ngValue]="{ type: 'subs', subs_id: s.subs_id, company_id: s.company_id }">
+                {{ s.subs_name }}
+              </option>
+            </optgroup>
+          </select>
+
+          <small class="text-danger" *ngIf="selectedOrgCtrl.invalid && selectedOrgCtrl.touched">
+            Please select company or subsidiary
+          </small>
+        </div>
+
+        <!-- Manager list (filtered by company) -->
+        <div class="form-group">
+          <label for="manager">Manager</label>
+          <div class="custom-select-wrapper">
+            <select id="manager" [(ngModel)]="newProject.manager_id" name="manager_id" required #manager="ngModel">
+              <option value="">Select Manager</option>
+              <option *ngFor="let m of filteredManagers" [ngValue]="m.user_id">
+                {{ m.name }}
+              </option>
+            </select>
+          </div>
+
+          <small class="text-danger" *ngIf="manager.invalid && manager.touched">
+            Please select a manager
+          </small>
+        </div>
+        <div class="form-group">
+          <label for="status">Project Status</label>
+          <select id="status" [(ngModel)]="newProject.status" name="status" required #status="ngModel">
+            <option value="">Select Status</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Ongoing">On Going</option>
+            <option value="Pending">Pending</option>
+            <option value="Closed">Closed</option>
+          </select>
+
+          <small class="text-danger" *ngIf="status.invalid && status.touched">
+            Please select a project status
+          </small>
+        </div>
+        <div class="form-group">
+          <label for="is_transfert">Transfer</label>
+          <select id="is_transfert" [(ngModel)]="newProject.is_transfert" name="is_transfert">
+            <option [ngValue]="0">Pa Transferte</option>
+            <option [ngValue]="1">Me Transferte</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="diet">Diet</label>
+          <input id="diet" type="number" [(ngModel)]="newProject.diet" name="diet" min="0"
+            placeholder="Enter diet (optional)" />
+        </div>
+        <div class="form-group">
+          <label for="currency">Currency</label>
+          <select id="currency" [(ngModel)]="newProject.currency" name="currency" required #currency="ngModel">
+            <option value="">Select Currency</option>
+            <option value="ALL">ALL</option>
+            <option value="EUR">EUR</option>
+          </select>
+
+          <small class="text-danger" *ngIf="currency.invalid && currency.touched">
+            Please select a currency
+          </small>
+        </div>
+
+
+        <!-- <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" [(ngModel)]="newProject.description" name="description" rows="3"></textarea>
+        </div> -->
+        <div class="form-group">
+          <label for="description"> Description </label>
+          <textarea id="description" [(ngModel)]="newProject.description" name="description" rows="3" required
+            #description="ngModel"></textarea>
+          <small class="text-danger" *ngIf="description.invalid && description.touched">
+            Description is required
+          </small>
+        </div>
+
+        <!-- Start Date -->
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input id="start_date" type="date" [(ngModel)]="newProject.start_date" name="start_date" />
+        </div>
+
+        <!-- End Date -->
+        <div class="form-group">
+          <label for="end_date">End Date</label>
+          <input id="end_date" type="date" [(ngModel)]="newProject.end_date" name="end_date" [attr.min]="minEndDate" />
+        </div>
+
+
+        <!-- Actions -->
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-save">
+            {{ editingProject ? 'Update' : 'Add' }}
+          </button>
+          <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<app-project-update-modal *ngIf="role === 'administrator' || role === 'hr' || role === 'hrmanagement' || role === 'coo'"
+  [visible]="updateModalVisible" [project]="selectedProject" (closed)="updateModalVisible = false"
+  (updated)="fetchProjects()">
+</app-project-update-modal>
+<app-project-delete-modal *ngIf="deleteModalVisible" [visible]="deleteModalVisible"
+  [projectId]="selectedProject?.project_id" (closed)="deleteModalVisible = false" (deleted)="onDeleteCompleted()">
+</app-project-delete-modal>

@@ -1,0 +1,52 @@
+<!-- <div class="column-header-wrapper">
+  <div class="column-header">
+    <span (click)="toggleSort()">
+      {{ label }}
+      <i *ngIf="sortDirection==='asc'" class="fas fa-sort-up"></i>
+      <i *ngIf="sortDirection==='desc'" class="fas fa-sort-down"></i>
+    </span>
+
+    <i class="fas fa-filter " style="color: #00A3B9;" (click)="showFilter = !showFilter"></i>
+  </div>
+
+  <div class="filter-dropdown" *ngIf="showFilter" [ngStyle]="dropdownStyle">
+    <label *ngFor="let val of uniqueValues">
+      <input type="checkbox" [checked]="filters.includes(val)" (change)="toggleFilter(val)">
+      {{ val || '—' }}
+    </label>
+    <div class="dropdown-actions">
+      <button class="btn btn-sm btn-update" (click)="clearFilter()">Clear</button>
+      <button class="btn btn-sm btn-primary" (click)="applyFilter()">OK</button>
+    </div>
+  </div>
+</div> -->
+
+<div class="column-header-wrapper">
+  <div class="column-header">
+    <span (click)="toggleSort()">
+      {{ label }}
+      <i *ngIf="sortDirection==='asc'" class="fas fa-sort-up"></i>
+      <i *ngIf="sortDirection==='desc'" class="fas fa-sort-down"></i>
+    </span>
+
+    <!-- <i class="fas fa-filter" style="color: #00A3B9; position: relative;" (click)="showFilter = !showFilter">
+      <span *ngIf="filters.length > 0" class="filter-badge"></span>
+    </i> -->
+    <i *ngIf="!noFilter" class="fas fa-filter" style="color: #00A3B9; position: relative;"
+      (click)="showFilter = !showFilter">
+      <span *ngIf="filters.length > 0" class="filter-badge"></span>
+    </i>
+
+  </div>
+
+  <div class="filter-dropdown" *ngIf="showFilter" [ngStyle]="dropdownStyle">
+    <label *ngFor="let val of uniqueValues">
+      <input type="checkbox" [checked]="filters.includes(val)" (change)="toggleFilter(val)">
+      {{ val || '—' }}
+    </label>
+    <div class="dropdown-actions">
+      <button class="btn btn-sm btn-update" (click)="clearFilter()">Clear</button>
+      <button class="btn btn-sm btn-primary" (click)="applyFilter()">OK</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,100 @@
+<div class="bulk-report-page">
+    <h3>Report For All Users - {{ reportDateISO }}</h3>
+    <!-- <span
+        class="countdownreport-box ms-2">
+        Deadline:
+        <span class="countdown-text ms-1">{{ countdown }}</span>
+    </span> -->
+
+    <form #bulkReportForm="ngForm" novalidate>
+
+        <div class="bulk-report-scroll">
+            <div class="bulk-report-header grid-container">
+                <div class="col">Name</div>
+                <div class="col">Notes</div>
+                <div class="col">Attendance Status</div>
+                <div class="col">Work Process</div>
+                <div class="col">Volume</div>
+                <div class="col">Working Hours</div>
+
+                <div class="col" *ngIf="anyUserHasEUR()">Daily Net (EUR)</div>
+                <div class="col" *ngIf="anyUserHasEUR()">Exchange Rate</div>
+                <div class="col">Daily Net (ALL)</div>
+                <div class="col">Diet</div>
+                <div class="col">Daily Net + Diet(ALL)</div>
+            </div>
+
+            <div *ngFor="let user of managerUsers" class="bulk-report-row grid-container">
+                <div class="col">{{ user.name }}</div>
+
+                <div class="col">
+                    <input type="text" [(ngModel)]="user.report.description" name="description_{{ user.user_id }}"
+                        placeholder="Notes" />
+                </div>
+
+                <div class="col">
+                    <select [(ngModel)]="user.report.status" name="status_{{ user.user_id }}" required
+                        (change)="onStatusChange(user)">
+                        <option value="" disabled selected>Select status</option>
+                        <option value="Prezent">Prezent</option>
+                        <option value="Leje">Leje Vjetore</option>
+                        <option value="Leje Sociale">Leje Sociale</option>
+                        <option value="Feste Zyrtare">Feste Zyrtare</option>
+                        <option value="Raport">Raport Mjeksor</option>
+                        <option value="Raport Mjeksor Pa Pagese">Raport Mjeksor Pa Pagese</option>
+                        <option value="Mungese pa arsye">Mungese pa arsye</option>
+                        <option value="Mungese me arsye">Mungese me arsye</option>
+                        <option value="Dite Pushimi">Dite Pushimi Pa Transferte</option>
+                        <option value="Dite Pushimi Me Transferte">Dite Pushimi Me Transferte</option>
+                    </select>
+                </div>
+
+                <div class="col">
+                    <input type="text" [(ngModel)]="user.report.work_process" name="wp_{{ user.user_id }}"
+                        placeholder="Work Process" required />
+                </div>
+
+                <div class="col">
+                    <input type="number" step="0.01" [(ngModel)]="user.report.volume" name="vol_{{ user.user_id }}"
+                        placeholder="Volume" required />
+                </div>
+
+                <div class="col">
+                    <input type="number" step="1" min="0" max="8" [(ngModel)]="user.report.working_hours"
+                        name="wh_{{ user.user_id }}" (input)="onWorkingHoursInput(user, $event)"
+                        placeholder="Working Hours" required [readonly]="user.report.status !== 'Prezent'" />
+                </div>
+
+                <div class="col" *ngIf="anyUserHasEUR()">
+                    <input type="number" [(ngModel)]="user.report.daily_net_salary_eur"
+                        name="sal_eur_{{ user.user_id }}" readonly />
+                </div>
+
+                <div class="col" *ngIf="anyUserHasEUR()">
+                    <div class="styled-field">
+                        {{ user.report.exchange_rate | number:'1.4-4' }}
+                    </div>
+                </div>
+
+                <div class="col">
+                    <input type="number" [value]="user.report.daily_net_salary_all" readonly />
+                </div>
+
+                <div class="col">
+                    <input type="text" [value]="user.report.diet ?? ''" readonly />
+                </div>
+
+                <div class="col">
+                    <input type="number" [(ngModel)]="user.report.daily_net_salary" name="sal_{{ user.user_id }}"
+                        readonly />
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-primary" (click)="submitBulkReports()">Submit Reports</button>
+            <!-- <button type="button" class="btn btn-cancel" (click)="closeBulkReportModal()">Cancel</button> -->
+        </div>
+    </form>
+</div>

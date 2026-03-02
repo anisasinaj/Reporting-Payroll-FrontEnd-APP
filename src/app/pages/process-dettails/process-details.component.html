@@ -1,0 +1,362 @@
+<div class="nav-buttons">
+  <i class="fa-solid fa-circle-arrow-left" (click)="goBack()" title="Back"></i>
+  <!-- <i class="fa-solid fa-circle-arrow-right" (click)="goForward()"></i> -->
+</div>
+
+<div class="user-details-container" *ngIf="process">
+
+  <!-- ================= PROCESS INFO ================= -->
+  <div class="user-info card">
+    <div class="user-header">
+
+      <div class="avatar">{{ process?.title?.charAt(0) }}</div>
+      <div>
+        <h2>{{ process?.title }}</h2>
+        <small class="text-muted">{{ process?.category_name }}</small>
+      </div>
+      <div class="right-side">
+        <button class="btn btn-update me-1" (click)="openEditProcessModal(process.process_id)">Update
+          <i class="fas fa-edit"></i>
+        </button>
+
+        <button class="btn btn-delete" (click)="deleteProcess(process.process_id)">Delete
+          <i class="fas fa-trash"></i>
+        </button>
+
+      </div>
+    </div>
+
+    <div class="user-details">
+      <div class="detail-item">
+        <span class="label">Description</span>
+        <span class="value">{{ process?.description }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Measurement Unit</span>
+        <span class="value">{{ process?.measurement_unit }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Total Quantity</span>
+        <span class="value">{{ process?.total_quantity }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Responsible</span>
+        <span class="value">{{ process?.responsible_name || '—' }}</span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Controller</span>
+        <span class="value">{{ process?.controller_name || '—' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Project</span>
+        <span class="value">{{ process?.project_name || '—' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Link</span>
+        <span class="value">
+          <ng-container *ngIf="process?.link; else noLink">
+            <a [href]="process.link" target="_blank" rel="noopener noreferrer" title="Open File">
+              <i class="fa-solid fa-file file-icon"></i>
+            </a>
+          </ng-container>
+          <ng-template #noLink>
+            <span class="text-muted">-</span>
+          </ng-template>
+        </span>
+      </div>
+
+    </div>
+
+    <!-- ================= PROGRESS GRAPH ================= -->
+    <div class="progress-graph mt-4">
+      <span class="label">Progress</span>
+
+      <div class="chart-container">
+        <canvas #progressChart></canvas>
+      </div>
+
+      <div class="progress-values mt-2">
+        {{ process?.completed_quantity }} /
+        {{ process?.total_quantity }}
+        ({{ process?.completion_percentage }}%)
+      </div>
+    </div>
+
+
+
+    <!-- ================= REPORTS ================= -->
+    <div class="daily-reports-container">
+
+      <div class="report-header">
+        <h2>Daily Reports</h2>
+      </div>
+
+      <!-- Pagination controls -->
+      <div class="table-controls"
+        style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+        <div class="pagination">
+          <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+            Prev
+          </button>
+
+          <span>Page {{ currentPage }} of {{ totalPages }}</span>
+
+          <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+            Next
+          </button>
+        </div>
+
+      </div>
+
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Report Date</th>
+            <th>Total Daily Salary</th>
+            <th>Total Daily Volume</th>
+            <th>Total Daily Percentage</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let day of paginatedReportDates; let i = index">
+            <td>{{ day.report_date }}</td>
+
+            <td>
+              {{ (day.total_daily_salary | number:'1.0-0' ) || '-' }}
+            </td>
+            <td>
+              {{ day.total_daily_volume || '-' }}
+            </td>
+            <td>
+              {{ day.daily_completion_percentage || '-' }} %
+            </td>
+            <td>
+              <button *ngIf="day.total_daily_salary || day.total_daily_volume" class="btn btn-primary btn-sm"
+                (click)="viewReports(day.report_date)">
+                View
+              </button>
+
+              <span *ngIf="!day.total_daily_salary && !day.total_daily_volume">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination controls (poshtë) -->
+      <div class="table-controls"
+        style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+
+        <div class="pagination">
+          <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+            Prev
+          </button>
+
+          <span>Page {{ currentPage }} of {{ totalPages }}</span>
+
+          <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+            Next
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+  </div>
+
+
+  <!-- <div *ngIf="showProcessModal && editingProcess" class="modal-backdrop">
+    <div class="modal">
+      <h3>Update Process</h3>
+
+      <form #processForm="ngForm" (ngSubmit)="saveProcess(processForm)" novalidate>
+
+        <div class="form-group">
+          <label for="process_title">Title</label>
+          <input id="process_title" type="text" [(ngModel)]="newProcess.title" name="title" #title="ngModel" required
+            placeholder="Enter process title" />
+          <small class="text-danger" *ngIf="processForm.submitted && title.invalid">
+            Title is required.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="process_description">Description</label>
+          <input id="process_description" type="text" [(ngModel)]="newProcess.description" name="description"
+            #description="ngModel" placeholder="Enter process description" />
+        </div>
+
+        <div class="form-group">
+          <label for="total_quantity">Total Quantity</label>
+          <input id="total_quantity" type="number" [(ngModel)]="newProcess.total_quantity" name="total_quantity"
+            placeholder="Enter total quantity" />
+        </div>
+
+        <div class="form-group">
+          <label for="measurement_unit">Measurement Unit</label>
+          <input id="measurement_unit" type="text" [(ngModel)]="newProcess.measurement_unit" name="measurement_unit"
+            placeholder="e.g. kg, pcs, hours" />
+        </div>
+
+        <div class="form-group">
+          <label for="responsible_id">Responsible</label>
+          <select id="responsible_id" [(ngModel)]="newProcess.responsible_id" name="responsible_id"
+            (ngModelChange)="onResponsibleChange()">
+            <option value="">Select Responsible</option>
+            <option *ngFor="let u of processUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="controller_id">Controller</label>
+          <select id="controller_id" [(ngModel)]="newProcess.controller_id" name="controller_id">
+            <option value="">Select Controller</option>
+            <option *ngFor="let u of processUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group" *ngIf="canEditLinkField">
+          <label for="process_link">Link</label>
+          <input id="process_link" type="url" [(ngModel)]="newProcess.link" name="link"
+            placeholder="Enter SharePoint or external link" />
+        </div>
+
+        <div class="form-group" *ngIf="!addingProcessFromCategory">
+          <label for="category_select">Category</label>
+
+          <select id="category_select" [(ngModel)]="newProcess.category_id" name="category_id" #categorySelect="ngModel"
+            (change)="onCategoryChange()" required>
+            <option value="" disabled>Select Category</option>
+            <option *ngFor="let c of categories" [value]="c.category_id"
+              [selected]="c.category_id === newProcess.category_id">
+              {{ c.category_name }}
+            </option>
+          </select>
+
+          <small class="text-danger" *ngIf="processForm.submitted && categorySelect.invalid">
+            Category is required.
+          </small>
+        </div>
+
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Update</button>
+          <button type="button" class="btn btn-cancel" (click)="closeProcessModal()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div> -->
+
+  <div *ngIf="showProcessModal && editingProcess" class="modal-backdrop">
+    <div class="modal">
+      <h3>Update Process</h3>
+
+      <form #processForm="ngForm" (ngSubmit)="saveProcess(processForm)" novalidate>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="process_title">Title</label>
+          <input id="process_title" type="text" [(ngModel)]="newProcess.title" name="title" #title="ngModel" required
+            [readonly]="!(canEditAllFields || canEditExceptResponsible)" placeholder="Enter process title" />
+          <small class="text-danger" *ngIf="processForm.submitted && title.invalid">
+            Title is required.
+          </small>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="process_description">Description</label>
+          <input id="process_description" type="text" [(ngModel)]="newProcess.description" name="description"
+            [readonly]="!(canEditAllFields || canEditExceptResponsible)" placeholder="Enter process description" />
+        </div>
+
+        <!-- Total Quantity -->
+        <div class="form-group">
+          <label for="total_quantity">Total Quantity</label>
+          <input id="total_quantity" type="number" [(ngModel)]="newProcess.total_quantity" name="total_quantity"
+            [readonly]="!(canEditAllFields || canEditExceptResponsible)" placeholder="Enter total quantity" />
+        </div>
+
+        <!-- Measurement Unit -->
+        <div class="form-group">
+          <label for="measurement_unit">Measurement Unit</label>
+          <input id="measurement_unit" type="text" [(ngModel)]="newProcess.measurement_unit" name="measurement_unit"
+            [readonly]="!(canEditAllFields || canEditExceptResponsible)" placeholder="e.g. kg, pcs, hours" />
+        </div>
+
+        <!-- Controller -->
+        <div class="form-group">
+          <label for="controller_id">Controller</label>
+          <select id="controller_id" [(ngModel)]="newProcess.controller_id" name="controller_id"
+            [disabled]="!(canEditAllFields || canEditExceptResponsible)" (ngModelChange)="onControllerChange()">
+            <option value="">Select Controller</option>
+            <option *ngFor="let u of processUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+          </select>
+        </div>
+
+        <!-- Responsible -->
+        <div class="form-group">
+          <label for="responsible_id">Responsible</label>
+          <select id="responsible_id" [(ngModel)]="newProcess.responsible_id" name="responsible_id"
+            [disabled]="!(canEditAllFields || canEditResponsible)" (ngModelChange)="onResponsibleChange()">
+            <option value="">Select Responsible</option>
+            <option *ngFor="let u of processUsers" [value]="u.user_id">
+              {{ u.name }} ({{ getRoleLabel(u.role) }})
+            </option>
+          </select>
+        </div>
+
+
+
+
+        <!-- Link -->
+        <div class="form-group" *ngIf="canEditLinkField">
+          <label for="process_link">Link</label>
+          <input id="process_link" type="url" [(ngModel)]="newProcess.link" name="link"
+            placeholder="Enter SharePoint or external link" />
+        </div>
+
+        <!-- Category -->
+        <div class="form-group" *ngIf="!addingProcessFromCategory">
+          <label for="category_select">Category</label>
+          <select id="category_select" [(ngModel)]="newProcess.category_id" name="category_id" #categorySelect="ngModel"
+            [disabled]="!(canEditAllFields || canEditExceptResponsible)" (change)="onCategoryChange()" required>
+            <option value="" disabled>Select Category</option>
+            <option *ngFor="let c of categories" [value]="c.category_id"
+              [selected]="c.category_id === newProcess.category_id">
+              {{ c.category_name }}
+            </option>
+          </select>
+          <small class="text-danger" *ngIf="processForm.submitted && categorySelect.invalid">
+            Category is required.
+          </small>
+        </div>
+
+        <!-- Actions -->
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary"
+            [disabled]="!(canEditAllFields || canEditExceptResponsible || canEditResponsible || canEditLinkField)">
+            Update
+          </button>
+          <button type="button" class="btn btn-cancel" (click)="closeProcessModal()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
