@@ -1,16 +1,13 @@
-<div class="login-container">
-  <!-- Gjysma e majtë: imazhi -->
+<!-- <div class="login-container">
   <div class="login-left">
     <img src="assets/login-image.png" alt="Login Image" class="login-img" />
   </div>
 
-  <!-- Gjysma e djathtë: forma dhe Welcome -->
   <div class="login-right">
     <div class="login-box">
       <h1 class="welcome-text">Welcome</h1>
       <p>Please login to continue</p>
 
-      <!-- Forma Reactive -->
       <form [formGroup]="loginForm" (ngSubmit)="submit()">
         <div class="form-group">
           <label>Email</label>
@@ -27,4 +24,53 @@
       </form>
     </div>
   </div>
+</div> -->
+
+
+<div class="out-of-service-container">
+  <div class="service-box">
+    <h1>⚠️ OUT OF SERVICE ⚠️</h1>
+    <p>This page is not available anymore. Please contact your HR department for the new link</p>
+  </div>
 </div>
+
+<style>
+  .out-of-service-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff6b6b, #f06595);
+    font-family: 'Arial', sans-serif;
+    color: #fff;
+    text-align: center;
+  }
+
+  .service-box {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 40px 60px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+
+  .service-box h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    animation: pulse 1.5s infinite;
+  }
+
+  .service-box p {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+  }
+
+  .service-img {
+    width: 150px;
+    opacity: 0.8;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+</style>

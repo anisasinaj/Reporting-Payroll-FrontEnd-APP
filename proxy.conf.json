@@ -2,7 +2,7 @@
 
 {
     "/documents": {
-      "target": "https://app.vegagroup.al",
+      "target": "https://hr.vegagroup.al",
       "secure": false,
       "changeOrigin": true,
       "logLevel": "debug"
